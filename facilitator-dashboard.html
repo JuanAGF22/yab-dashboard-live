@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Facilitator">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABrElEQVR42u3SoQ0AIAxFwS6AQLEPWzMYvgkahSu55PlP6EXrQ7oWvkBwCA7BITgEh+AQHIJDcAgOCQ7BITgEh+AQHIJDcAgOwSHBITgEh+AQHIJDcAgOwSE4JDgEh+AQHIJDcAgOwSE4BIfgkOAQHIJDcAgOwXHaaz5nFw444IADDjjgcCQ44IADDjjggAMOOOCwC4ddOOCAAw444IDDkeBwJDjggAMOOOCAAw67cNiFAw44BIerwwEHHHDAAQcccMABBxxwwAEHHHDAAYfgEBxwwAEHHHDAAQcccMABBxxwwAEHHHAIDsEBBxxwwAEHHHDAAQcccMABBxxwwAEHHHAIDieHAw44KuDwcjjggAMOOOCAAw444IADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444IADDjjgUK3gEByCQ3AIDsEhOASH4BAcgkOCQ3AIDsEhOASH4BAcgkNwSHAIDsEhOASH4BAcgkNwCA4JDsEhOASH4BAcgkNw6JsSh9Sepa8E1tcAAAAASUVORK5CYII=">
 <meta name="theme-color" content="#0d1117">
 <meta name="format-detection" content="telephone=no">
 <title>Facilitator Dashboard — YAB Breakout</title>
@@ -106,6 +107,36 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
   border-radius: 999px;
   white-space: nowrap;
 }
+
+/* Game picker (Build 3) — sits next to the MOCK pill. Pill-only when a
+   single game is registered; pill + select + guarded Switch button when
+   more than one. */
+.fd-game-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fd-game-pill {
+  background: var(--fd-bg3);
+  border: 1px solid var(--fd-border);
+  color: var(--fd-text);
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  padding: 3px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+select.fd-game-select {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+.fd-game-apply { color: var(--fd-text); }
 
 .fd-header-badges {
   display: flex;
@@ -1354,12 +1385,22 @@ html, body { overscroll-behavior-y: none; }
   color: var(--fd-accent);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
 }
-.sl-qdot-left {
+/* .sl-qdot-right is ALSO used by the legacy v1 quiz-answer dots below
+   (correct == true -> amber) — that meaning is unrelated to physical vote
+   side and must not change, so it stays. The v2 LEFT/RIGHT vote-history
+   dots no longer use sl-qdot-left/right at all; they use the meaning-based
+   sl-qdot-hon / sl-qdot-short pair added here (Build 3 fix). */
+.sl-qdot-hon {
   background: var(--fd-ok);
   border-color: var(--fd-ok);
   color: #06230f;
 }
 .sl-qdot-right {
+  background: var(--fd-sent);
+  border-color: var(--fd-sent);
+  color: #201400;
+}
+.sl-qdot-short {
   background: var(--fd-sent);
   border-color: var(--fd-sent);
   color: #201400;
@@ -1441,10 +1482,13 @@ html, body { overscroll-behavior-y: none; }
   border: 2px solid var(--fd-border);
   background: var(--fd-bg3);
 }
-.sl-choice-left { border-color: var(--fd-ok); background: rgba(34, 197, 94, 0.08); }
-.sl-choice-right { border-color: var(--fd-sent); background: rgba(245, 158, 11, 0.08); }
-.sl-choice-left .sl-choice-tag { color: var(--fd-ok); border-color: var(--fd-ok); }
-.sl-choice-right .sl-choice-tag { color: var(--fd-sent); border-color: var(--fd-sent); }
+/* Build 3 fix: colors follow MEANING (honorable/shortcut), not physical
+   side — green = honorable, amber = shortcut. See voteMeaningClass() in
+   Part B; the LEFT — / RIGHT — text tags stay tied to the physical side. */
+.sl-choice-hon { border-color: var(--fd-ok); background: rgba(34, 197, 94, 0.08); }
+.sl-choice-short { border-color: var(--fd-sent); background: rgba(245, 158, 11, 0.08); }
+.sl-choice-hon .sl-choice-tag { color: var(--fd-ok); border-color: var(--fd-ok); }
+.sl-choice-short .sl-choice-tag { color: var(--fd-sent); border-color: var(--fd-sent); }
 .sl-choice-text { display: block; font-size: 1.02rem; font-weight: 600; }
 
 .sl-oldernudge {
@@ -1486,18 +1530,22 @@ html, body { overscroll-behavior-y: none; }
   font-size: 1.2rem;
   letter-spacing: 0.02em;
 }
-.sl-vote-left {
+/* Build 3 fix follow-up: press-button color also follows MEANING
+   (voteMeaningClass in Part B) — green = honorable, amber = shortcut,
+   per question. .sl-vote-left / .sl-vote-right remain on the elements as
+   purely structural physical-side markers and carry no color here. */
+.sl-vote-hon {
   background: var(--fd-ok);
   border-color: var(--fd-ok);
   color: #06230f;
 }
-.sl-vote-left:active { filter: brightness(1.15); background: var(--fd-ok); }
-.sl-vote-right {
+.sl-vote-hon:active { filter: brightness(1.15); background: var(--fd-ok); }
+.sl-vote-short {
   background: var(--fd-sent);
   border-color: var(--fd-sent);
   color: #201400;
 }
-.sl-vote-right:active { filter: brightness(1.15); background: var(--fd-sent); }
+.sl-vote-short:active { filter: brightness(1.15); background: var(--fd-sent); }
 
 /* -------------------------------------------------------- legacy v1 verdicts --- */
 .sl-verdicts {
@@ -1608,6 +1656,141 @@ html, body { overscroll-behavior-y: none; }
   .sl-votes, .sl-choices, .sl-verdicts { gap: 12px; }
   .sl-vote, .sl-choice, .sl-verdict { flex: 1 1 100%; }
 }
+
+/* =============================================================================
+   iPad layout: one-line header, one row of staff tabs, Setup tabs behind a button
+   ========================================================================== */
+.fd-header { padding: 8px 12px 4px; }
+.fd-header-top { justify-content: space-between; gap: 8px 14px; }
+.fd-header-badges { margin-top: 0; }
+.fd-title { font-size: 1.15rem; }
+button.fd-mock-pill {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: var(--fd-radius);
+  font: inherit;
+  font-weight: 800;
+  white-space: normal;
+  cursor: pointer;
+}
+.fd-tab-setup { color: var(--fd-muted); border-style: dashed; }
+.fd-tabbar-setup { padding-top: 0; }
+.fd-btn-mini { min-height: 44px; }
+.fd-start-room { min-height: 56px; padding: 10px 28px; font-size: 1.15rem; }
+.fd-checklist-row input[type="checkbox"], .fd-set-check-label input[type="checkbox"] { width: 28px; height: 28px; }
+.fd-checklist-row input[type="checkbox"] { flex-shrink: 0; }
+select.fd-game-select { min-height: 44px; }
+.fd-room-storyline { margin-top: 14px; }
+
+/* Storyline runner: the engine emits these classes and nothing styled them */
+.sl-runner { display: flex; flex-direction: column; gap: 12px; }
+.sl-run-head { display: flex; align-items: baseline; gap: 12px; }
+.sl-run-title { font-size: 1.2rem; font-weight: 800; }
+.sl-run-count { color: var(--fd-muted); }
+.sl-trackswitch { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.sl-trackbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; }
+.sl-trackbtn.sl-tab-selected { background: var(--fd-accent); border-color: var(--fd-accent); color: #fff; }
+.sl-trackstatus { font-size: 0.8rem; font-weight: 600; opacity: 0.8; }
+.sl-current-card { background: var(--fd-bg2); border: 1px solid var(--fd-border); border-radius: var(--fd-radius); padding: 14px 16px; }
+.sl-current-tag { color: var(--fd-muted); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; }
+.sl-step-label { font-size: 1.15rem; font-weight: 800; }
+.sl-upcoming { color: var(--fd-muted); font-weight: 600; }
+.sl-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.sl-reset-track { margin-left: auto; }
+.sl-jumplist { display: flex; flex-direction: column; gap: 6px; }
+.sl-jumprow { display: flex; align-items: center; gap: 12px; }
+.sl-jumplabel { flex: 1; text-align: left; }
+.sl-jumpstatus { color: var(--fd-muted); font-size: 0.85rem; }
+#fd-tab-audio { overflow-x: auto; }
+
+/* Staff guide (Part F) */
+.fg-root { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px; align-items: start; }
+.fg-nav { display: flex; flex-direction: column; gap: 5px; }
+.fg-nav-btn {
+  min-height: 46px; padding: 8px 14px; text-align: left;
+  font: inherit; font-weight: 600; color: var(--fd-text);
+  background: var(--fd-bg2); border: 1px solid var(--fd-border); border-radius: var(--fd-radius);
+}
+.fg-nav-btn.fg-nav-on { background: var(--fd-accent); border-color: var(--fd-accent); color: #fff; }
+.fg-nav-btn.fg-nav-red { background: #b91c1c; border-color: #b91c1c; color: #fff; order: -1; }
+.fg-nav-btn.fg-nav-red.fg-nav-on { outline: 3px solid #fff; outline-offset: -5px; }
+.fg-body { max-width: 760px; font-size: 1.08rem; }
+.fg-page { display: none; }
+.fg-page.fg-on { display: block; }
+.fg-page h2 { font-size: 1.6rem; margin-bottom: 8px; }
+.fg-page h4 { margin: 20px 0 6px; font-size: 1.12rem; }
+.fg-page p { margin: 0 0 12px; }
+.fg-list { margin: 0 0 12px; padding-left: 24px; }
+.fg-list li { margin-bottom: 8px; }
+.fg-warn { color: #fbbf24; }
+.fg-draft { color: #fbbf24; font-weight: 700; }
+.fg-note { background: var(--fd-bg3); border-radius: var(--fd-radius); padding: 10px 14px; }
+.fg-alert {
+  display: block; width: 100%; margin-bottom: 14px; padding: 12px 14px; text-align: left;
+  font: inherit; font-weight: 700; color: #fff; background: #7f1d1d;
+  border: 1px solid var(--fd-fail); border-radius: var(--fd-radius);
+}
+.fg-steps { margin: 12px 0; padding: 0; list-style: none; counter-reset: fg; }
+.fg-steps li {
+  position: relative; counter-increment: fg; min-height: 48px;
+  padding: 10px 0 12px 52px; border-top: 1px solid var(--fd-border);
+}
+.fg-steps li::before {
+  content: counter(fg); position: absolute; left: 0; top: 10px; width: 36px; height: 36px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--fd-bg4); font-weight: 800;
+}
+.fg-step-see { font-weight: 600; }
+.fg-step-press { margin-top: 6px; color: var(--fd-muted); }
+.fg-press {
+  display: inline-block; padding: 2px 12px; border: 2px solid var(--fd-ok); border-radius: 8px;
+  color: var(--fd-text); font-weight: 800;
+}
+.fg-box { background: var(--fd-bg2); border: 1px solid var(--fd-border); border-radius: var(--fd-radius); padding: 4px 16px 12px; margin: 14px 0; }
+.fg-box h4 { margin-top: 10px; }
+.fg-info { display: flex; flex-direction: column; padding: 10px 14px; margin: 10px 0; background: var(--fd-bg2); border: 1px solid var(--fd-border); border-radius: var(--fd-radius); }
+.fg-info-label { color: var(--fd-muted); font-size: 0.95rem; }
+.fg-info-value { font-weight: 700; white-space: pre-wrap; }
+.fg-info-missing { border: 1px dashed var(--fd-fail); }
+.fg-info-missing .fg-info-value { color: #ff8f8f; }
+.fg-field { display: block; margin-bottom: 14px; }
+.fg-field textarea { display: block; width: 100%; margin-top: 4px; font: inherit; }
+.fg-q { padding: 6px 0 10px; border-top: 1px solid var(--fd-border); }
+.fg-read { font-size: 1.2rem; font-weight: 600; }
+.fg-ans { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; padding: 9px 12px; margin-bottom: 6px; background: var(--fd-bg2); border: 1px solid var(--fd-border); border-radius: var(--fd-radius); }
+.fg-ans em { font-style: normal; color: var(--fd-muted); }
+.fg-ans-good { border-color: var(--fd-ok); }
+.fg-ans-good em { color: var(--fd-ok); font-weight: 700; }
+.fg-checks .fd-btn { margin-top: 12px; }
+
+@media (max-width: 1000px) {
+  .fd-title { display: none; }
+  .fd-header-badges { width: 100%; }
+  .fd-badge { flex: 1 1 0; justify-content: center; }
+  .fd-badge-step { display: none; }
+  .fd-tab-btn { padding: 8px 6px; }
+  .fg-root { grid-template-columns: 170px minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 600px) {
+  .fd-badge { flex-wrap: wrap; }
+  .fg-root { grid-template-columns: 1fr; }
+  .fg-nav { flex-direction: row; flex-wrap: wrap; }
+}
+
+/* #print-guide: every page, black on white, nothing else */
+.fg-print, .fg-print body { --fd-bg: #fff; --fd-bg2: #fff; --fd-bg3: #f1f1f1; --fd-bg4: #ddd; --fd-text: #111; --fd-muted: #444; --fd-border: #bbb; --fd-ok: #15803d; background: #fff; color: #111; }
+.fg-print .fd-topbar, .fg-print .fd-log-drawer, .fg-print .fg-nav, .fg-print .fg-go, .fg-print .fd-btn, .fg-print .fg-alert, .fg-print .fd-progress-pill, .fg-print .fg-page:last-child { display: none; }
+.fg-print .fg-root { display: block; }
+.fg-print .fg-body { max-width: none; font-size: 0.8rem; }
+.fg-print .fg-page { display: block; break-before: page; }
+.fg-print .fg-page:nth-of-type(1) { break-before: auto; }
+.fg-print .fg-steps li, .fg-print .fg-q, .fg-print .fg-info, .fg-print .fd-troubleshoot-row, .fg-print .fd-checklist-row { break-inside: avoid; }
+.fg-print .fg-warn, .fg-print .fg-draft { color: #92400e; }
+.fg-print .fg-info-missing .fg-info-value { color: #b91c1c; }
+@media print { @page { margin: 14mm; } }
 </style>
 </head>
 <body>
@@ -1685,9 +1868,9 @@ html, body { overscroll-behavior-y: none; }
          Evidence (2026-07-06):
            - The real USB drives in "USB Audio Drives/room1|room2|room3/"
              use sounds/default/portN/... — ground truth from the venue.
-           - HANDOFF_R3_Audio_Migration_Resume.md: "Single language →
+           - archive/HANDOFF_R3_Audio_Migration_Resume.md: "Single language →
              files go under sounds/default/" (the decision Juan made).
-           - HANDOFF_Video_Player_vs_Dedicated_Sound.md's naming convention
+           - docs/show/HANDOFF_Video_Player_vs_Dedicated_Sound.md's naming convention
              doc shows the same sounds/default/portN/activate/ tree.
            - ERS Wiki Reference (Ultimate_Universal_Puzzle_Controller
              - Web_Interface.md) lists "sounds/default" as a real, valid
@@ -1784,8 +1967,67 @@ html, body { overscroll-behavior-y: none; }
            "Re-arm controller," which is its own two-tap confirm because
            re-arming clears ALL manual overwrites on the real hardware. */
         WIN_TURNOVER_PROMPT: true
-      }
+      },
+
+      /* ACTIVE_GAME (Build 3 — multi-game selector): which entry in GAMES
+         (below) the dashboard fires content for right now. 'game1' = The
+         Kingdom Game, today's show, blockBase 0 — with this default nothing
+         about game1 changes. Change games from the Settings tab, not here;
+         a Settings-tab pick always wins over this factory default, exactly
+         like every other DEFAULT above. */
+      ACTIVE_GAME: 'game1'
     },
+
+    /* ------------------------------------------------------------------
+       GAMES — the multi-game registry (Build 3). Each entry is one escape
+       -room show that can run in these same physical rooms; "id" is what
+       DEFAULTS.ACTIVE_GAME / the Settings-tab picker stores, "name" is what
+       shows on screen, "storylineId" points at its entry in
+       FD_BUILTIN_STORYLINES below.
+
+       blockBase is the ONLY thing this registry changes about how a game's
+       CONTENT fires: a game's script is authored in LOGICAL ports 1-10, and
+       the dashboard adds blockBase once (in part-a-api.js) to get the
+       physical port the controller/video player actually sees — game N
+       owns physical ports (N-1)*10+1 .. (N-1)*10+10. blockBase never
+       touches outputs (locks) or physical sensors: those stay exactly where
+       the hardware is wired until the Path A vs Path B hardware decision is
+       made (deliberately deferred — see the multi-game spec §5). Do NOT
+       build per-game output routing here.
+
+       A game entry with NO "rooms" / "soundboard" key falls back to the
+       top-level ROOMS / SOUNDBOARD below — that fallback IS how game1 stays
+       grandfathered (byte-identical to the pre-multi-game dashboard,
+       including its legacy virtual ports 9-32 on room3 for the soundboard /
+       question slots / verdict pools) without duplicating its config here.
+
+       Known follow-ups (not yet wired — flagged so the next real second
+       game doesn't discover these the hard way):
+       (a) fd_runner_state_v1 (Part B) is a SINGLE SLOT tied to the active
+           storyline, not namespaced per game — switching ACTIVE_GAME resets
+           whichever run was in progress on the game switched away from.
+           Per-storyline/per-game namespacing of runner state is a known
+           follow-up, not yet built.
+       (b) fd_checklists_v1 / fd_timers_v1 / fd_soundboard_labels_v1 (Part C)
+           are keyed by room id / port only, with no game dimension. A real
+           Game 2 that gives its own content to these SAME rooms would
+           SHARE checklist/timer/soundboard-label state with the Kingdom
+           Game. Known cost — decide on a per-game key (or accept the
+           sharing) before wiring a real second game with room content.
+       ------------------------------------------------------------------ */
+    GAMES: [
+      { id: 'game1', name: 'The Kingdom Game', blockBase: 0, storylineId: 'kingdom-game' },
+      { id: 'game2', name: 'Demo Game 2 (test slot)', blockBase: 10, storylineId: 'demo-game-2',
+        rooms: [ { id: 'room1', name: 'Room 1 — Demo Game 2', physicalPorts: 8,
+                   buttons: [ { port: 1,  label: 'Demo cue A (logical 1 → clip 11)',
+                                notes: 'Throwaway test cue — proves the block-offset math: firing logical port 1 here reaches the controller as physical port 11.',
+                                showAttempts: false },
+                              { port: 10, label: 'Demo cue B (logical 10 → clip 20)',
+                                notes: 'Throwaway test cue — proves the block-offset math: firing logical port 10 here reaches the controller as physical port 20.',
+                                showAttempts: false } ],
+                   nudges: [], timerMarkers: [], resetChecklist: [], troubleshooting: [] } ],
+        soundboard: [] }
+    ],
 
     /* ------------------------------------------------------------------
        ROOMS — one entry per room controller, with one button per story
@@ -1816,6 +2058,10 @@ html, body { overscroll-behavior-y: none; }
       {
         id: 'room1',
         name: 'Room 1 — The Dungeon',
+        /* START ROOM button: starts the controller's game, then plays this
+           port. Same sequence as the storyline's entry cue. A controller that
+           is only ARMED plays audio but ignores puzzle progress. */
+        startPort: 1,
         physicalPorts: 8,
         /* SHOW ORDER: Entry(1) -> Seal complete(5) -> Torch(7) -> Key/Exit(6). */
         buttons: [
@@ -1863,6 +2109,7 @@ html, body { overscroll-behavior-y: none; }
       {
         id: 'room2',
         name: 'Room 2 — The King’s Treasury',
+        startPort: 1,
         physicalPorts: 8,
         /* SHOW ORDER: Entry(1) -> Cryptex(5) -> Chest(7) -> Keypad(6) -> Jars/Exit(8). */
         buttons: [
@@ -1879,7 +2126,7 @@ html, body { overscroll-behavior-y: none; }
             notes: 'Correct code entered on the keypad; releases the 4 jars for the final task.',
             showAttempts: false },
           { port: 8, label: 'Jars / Exit',
-            notes: 'Jars ordered light->heavy, arrows read into the directional lock; door opens to Room 3.',
+            notes: 'Jars ordered heavy->light, arrows read into the directional lock; door opens to Room 3.',
             showAttempts: false }
         ],
         nudges: [
@@ -1888,7 +2135,7 @@ html, body { overscroll-behavior-y: none; }
           { port: 3, cueId: 'CHEST_NUDGE_R2', label: 'Chest nudge (O-swap)',
             transcript: 'Match each coin to the slot with the same color and picture. Two of the coins look alike — the two O’s. If one will not take, switch the two O’s around and try again. When every coin sits in its place, the chest will open.' },
           { port: 4, cueId: 'JARS_NUDGE_R2', label: 'Jars nudge',
-            transcript: 'Trust your hands, knights. Hold two jars and feel which pulls down harder — that one is heavier. Lightest first, heaviest last. Then follow the arrows in that order.' }
+            transcript: 'Trust your hands, knights. Hold two jars and feel which pulls down harder — that one is heavier. Heaviest first, lightest last. Then follow the arrows in that order.' }
         ],
         timerMarkers: [
           { atMin: 4, label: 'Cryptex stalling? Play the Cryptex nudge', nudgeCueId: 'CRYPTEX_NUDGE_R2',
@@ -1896,7 +2143,7 @@ html, body { overscroll-behavior-y: none; }
           { atMin: 8, label: 'Chest stalling / O-coin fussy? Play the Chest nudge', nudgeCueId: 'CHEST_NUDGE_R2',
             note: 'The Chest nudge also covers the double-O swap fix so a stuck O never stalls the room.' },
           { atMin: 12, label: 'Jars stalling? Play the Jars nudge', nudgeCueId: 'JARS_NUDGE_R2',
-            note: 'Final task — help them order by feel and read the arrows light->heavy.' }
+            note: 'Final task — help them order by feel and read the arrows heavy->light.' }
         ],
         resetChecklist: [
           { text: 'Coin / word (chest) puzzle: remove the pieces, reassemble until you hear the CLICK.' },
@@ -1914,6 +2161,7 @@ html, body { overscroll-behavior-y: none; }
       {
         id: 'room3',
         name: 'Room 3 — The Hall of Trials',
+        startPort: 21,
         physicalPorts: 8,
         /* SHOW ORDER (NOTE: UV hunt on port 3 comes BEFORE the scale on
            port 2 — the hunt win fires first, then the simultaneous drop
@@ -1937,11 +2185,11 @@ html, body { overscroll-behavior-y: none; }
           { port: 5, label: 'How to Vote — Instructions Pt 2',
             notes: 'Explains the LEFT / RIGHT buttons (the "talk, then press as one" rule is merged into this clip).',
             showAttempts: false },
-          { port: 6, label: 'LEFT Vote (honorable)',
-            notes: 'Physical LEFT vote button — the honorable choice. Currently a chime; the press grants the seal.',
+          { port: 6, label: 'LEFT Vote (port 6)',
+            notes: 'Physical LEFT vote button. Honorable on Q1/Q2/Q5, the shortcut on Q3/Q4 — the swap is intentional. Currently a chime; the press grants the seal.',
             showAttempts: false },
-          { port: 7, label: 'RIGHT Vote (shortcut)',
-            notes: 'Physical RIGHT vote button — the tempting shortcut. Currently a chime; the press grants the seal.',
+          { port: 7, label: 'RIGHT Vote (port 7)',
+            notes: 'Physical RIGHT vote button. The shortcut on Q1/Q2/Q5, honorable on Q3/Q4 — the swap is intentional. Currently a chime; the press grants the seal.',
             showAttempts: false },
           { port: 8, label: 'Closing / Final Win — Door',
             notes: 'After the 5th vote: five seals, the great gate opens. Overall game win.',
@@ -2032,9 +2280,9 @@ html, body { overscroll-behavior-y: none; }
       { room: 'room2', port: 7, cueId: 'CHEST_SOLVE_R2', kind: 'essential',
         transcript: 'Honor opens the king’s treasure! The chest swings open — and inside, carved for your eyes, are the king’s secret numbers. That is your code. Read it, then press it into the keypad beside the door.' },
       { room: 'room2', port: 6, cueId: 'KEYPAD_SOLVE_R2', kind: 'essential',
-        transcript: 'The lock clicks! The king’s four jars are yours. Here is your last task before you leave. Lift each jar. Feel how heavy it is. Line them up from lightest to heaviest. Then look at the arrow on each jar. Follow the arrows, lightest to heaviest, and turn the door lock the same way. Light to heavy opens the way.' },
+        transcript: 'The lock clicks! The king’s four jars are yours. Here is your last task before you leave. Lift each jar. Feel how heavy it is. Line them up from heaviest to lightest. Then look at the arrow on each jar. Follow the arrows, heaviest to lightest, and turn the door lock the same way. Heavy to light opens the way.' },
       { room: 'room2', port: 4, cueId: 'JARS_NUDGE_R2', kind: 'optional',
-        transcript: 'Trust your hands, knights. Hold two jars and feel which pulls down harder — that one is heavier. Lightest first, heaviest last. Then follow the arrows in that order.',
+        transcript: 'Trust your hands, knights. Hold two jars and feel which pulls down harder — that one is heavier. Heaviest first, lightest last. Then follow the arrows in that order.',
         note: 'Optional hint if the jars stall.' },
       { room: 'room2', port: 8, cueId: 'EXIT_R2', kind: 'essential',
         transcript: 'The lock answers! The door to the great hall swings open. Two rooms are behind you now. The Hall of Trials waits — and the king himself. Go forth.' },
@@ -2063,29 +2311,30 @@ html, body { overscroll-behavior-y: none; }
         note: 'HOW_TO_VOTE + QUESTION_PROMPT merged per Sound Consolidation (the "talk, then press as one" rule becomes a standing instruction folded into this clip).' },
       { room: 'room3', port: 6, cueId: 'SEAL_GRANTED_LEFT_R3', kind: 'essential',
         transcript: 'The king has heard you. A seal is yours. A true knight thinks before they choose — well done.',
-        note: 'The LEFT (honorable) press grants the seal. Record for Port 6.' },
+        note: 'The LEFT press grants the seal (honorable on Q1/Q2/Q5, the shortcut on Q3/Q4). Record for Port 6.' },
       { room: 'room3', port: 7, cueId: 'SEAL_GRANTED_RIGHT_R3', kind: 'essential',
         transcript: 'The king has heard you. A seal is yours. A true knight thinks before they choose — well done.',
-        note: 'The RIGHT (shortcut) press grants the seal; optionally follow with that question’s reflection line (ports 28-32). Record for Port 7.' },
+        note: 'The RIGHT press grants the seal (the shortcut on Q1/Q2/Q5, honorable on Q3/Q4); on a shortcut press optionally follow with that question’s reflection line (ports 28-32). Record for Port 7.' },
       { room: 'room3', port: 8, cueId: 'CLOSING_R3', kind: 'essential',
         transcript: 'Five seals are yours, knights of the realm! You guided the courier. You paid the tribute together. And you answered the king with brave and honest hearts. The trial is complete. The great gate opens. Go forth, knighted — and remember this day. The kingdom is yours to keep.' },
 
-      /* ---------- Room 3 reflection lines (RIGHT / shortcut press) ---------- */
+      /* ---------- Room 3 reflection lines (SHORTCUT press — that side is
+                    RIGHT on Q1/Q2/Q5 and LEFT on Q3/Q4) ---------- */
       { room: 'room3', port: 28, cueId: 'REFLECT_Q1_R3', kind: 'reflection',
         transcript: 'The coin is yours, knight — but a knight’s word is worth more than gold. Remember that.',
-        note: 'Q1 Honesty — play only after a RIGHT (shortcut) press, then grant the seal. Or read live.' },
+        note: 'Q1 Honesty — play only after a shortcut press (RIGHT on Q1), then grant the seal. Or read live.' },
       { room: 'room3', port: 29, cueId: 'REFLECT_Q2_R3', kind: 'reflection',
         transcript: 'You walked on, knight. A true knight remembers the small ones who need him. Carry that with you.',
-        note: 'Q2 Kindness/Courage — play after a RIGHT press, then grant the seal. Or read live.' },
+        note: 'Q2 Kindness/Courage — play after a shortcut press (RIGHT on Q2), then grant the seal. Or read live.' },
       { room: 'room3', port: 30, cueId: 'REFLECT_Q3_R3', kind: 'reflection',
         transcript: 'You kept the bread, knight. A full basket is a small thing beside a hungry family. Think on it.',
-        note: 'Q3 Sharing/Generosity — play after a RIGHT press, then grant the seal. Or read live.' },
+        note: 'Q3 Sharing/Generosity — play after a shortcut press (LEFT on Q3 — the sides are swapped on this question), then grant the seal. Or read live.' },
       { room: 'room3', port: 31, cueId: 'REFLECT_Q4_R3', kind: 'reflection',
         transcript: 'The blame fell elsewhere, knight — but the truth always finds its way home. A knight owns what he breaks.',
-        note: 'Q4 Responsibility — play after a RIGHT press, then grant the seal. Or read live.' },
+        note: 'Q4 Responsibility — play after a shortcut press (LEFT on Q4 — the sides are swapped on this question), then grant the seal. Or read live.' },
       { room: 'room3', port: 32, cueId: 'REFLECT_Q5_R3', kind: 'reflection',
         transcript: 'You took your seat, knight. The greatest knights are the ones who stop to help when no one is watching.',
-        note: 'Q5 Helping/Service — play after a RIGHT press, then grant the seal. Or read live.' },
+        note: 'Q5 Helping/Service — play after a shortcut press (RIGHT on Q5), then grant the seal. Or read live.' },
       { room: 'room3', port: 20, cueId: 'PERFECT_HONOR_R3', kind: 'reflection',
         transcript: 'Hold, knights — the king rises from his throne. Five questions, five honorable answers. Not one shortcut taken. Rarely has this hall seen honor shine so bright. Go forth, truest of knights — this day will be sung of.',
         note: 'Bonus praise — plays at the Closing only when all five votes were honorable (conditional action).' }
@@ -2209,6 +2458,7 @@ html, body { overscroll-behavior-y: none; }
   window.FD_BUILTIN_STORYLINES = [
     {
       id: 'kingdom-game',
+      gameId: 'game1',
       name: 'The Kingdom Game',
       version: 3,
       /* TRACKS: groups are staggered through the venue — a new group can be
@@ -2288,7 +2538,7 @@ html, body { overscroll-behavior-y: none; }
         {
           id: 's09',
           label: 'Room 2 — Keypad → Jars',
-          script: 'The lock clicks! The king’s four jars are yours. Here is your last task before you leave. Lift each jar. Feel how heavy it is. Line them up from lightest to heaviest. Then look at the arrow on each jar. Follow the arrows, lightest to heaviest, and turn the door lock the same way. Light to heavy opens the way. [Fire when the correct code is entered on the keypad — it releases the jars. Press # to reset the keypad if stuck.]',
+          script: 'The lock clicks! The king’s four jars are yours. Here is your last task before you leave. Lift each jar. Feel how heavy it is. Line them up from heaviest to lightest. Then look at the arrow on each jar. Follow the arrows, heaviest to lightest, and turn the door lock the same way. Heavy to light opens the way. [Fire when the correct code is entered on the keypad — it releases the jars. Press # to reset the keypad if stuck.]',
           actions: [ { type: 'trigger', room: 'room2', port: 6 } ]
         },
         {
@@ -2352,15 +2602,21 @@ html, body { overscroll-behavior-y: none; }
         {
           id: 's18',
           label: 'The King’s Questions',
-          script: 'Read each question aloud. The group discusses, then presses LEFT or RIGHT together. EITHER press earns a seal — the door is never gated. Five seals open the gate. LEFT = the honorable choice, RIGHT = the tempting shortcut. On a RIGHT press, read (or play) the reflection line for that question, then grant the seal. Use the older-kids nudge for 10-12 groups. [Pick the age path first (5-8 or 9-12). NEXT CUE plays the question audio if a slot is loaded; the LEFT / RIGHT buttons record the vote and grant the seal.]',
+          script: 'Read each question aloud. The group discusses, then presses LEFT or RIGHT together. EITHER press earns a seal — the door is never gated. Five seals open the gate. Which side is honorable changes per question: on Q1, Q2 and Q5, LEFT is the honorable choice; on Q3 and Q4 the sides are SWAPPED on purpose — RIGHT is the honorable choice. On a shortcut press, read (or play) the reflection line for that question, then grant the seal. Use the older-kids nudge for 10-12 groups. [Pick the age path first (5-8 or 9-12). NEXT CUE plays the question audio if a slot is loaded; the LEFT / RIGHT buttons record the vote and grant the seal — the runner tags each side honorable/shortcut for the question on screen.]',
           type: 'questionBlock',
           questionBlock: {
             room: 'room3',
             sealsTarget: 5,
             ungated: true,
+            /* The PHYSICAL wiring is fixed and venue-confirmed: LEFT is always
+               controller port 6, RIGHT always port 7. Which side is the
+               HONORABLE choice is per-question (`honorable` below): LEFT on
+               Q1/Q2/Q5, RIGHT on Q3/Q4 — that swap is intentional (Juan,
+               2026-07-16). Each question's left/right texts are keyed to the
+               physical buttons, so on Q3/Q4 the shortcut answer sits on LEFT. */
             voteButtons: {
-              left:  { label: 'LEFT — the honorable choice',  port: 6 },
-              right: { label: 'RIGHT — the tempting shortcut', port: 7 }
+              left:  { label: 'LEFT (port 6)',  port: 6 },
+              right: { label: 'RIGHT (port 7)', port: 7 }
             },
             fireChimeOnVote: false,
             autoPlayReflection: true,
@@ -2370,6 +2626,7 @@ html, body { overscroll-behavior-y: none; }
                 text: 'You find a gold coin on the ground. You know it fell from another knight’s pouch. No one saw you pick it up.',
                 left: 'Give the coin back to the knight.',
                 right: 'Keep it. No one will ever know.',
+                honorable: 'left',
                 reflection: 'The coin is yours, knight — but a knight’s word is worth more than gold. Remember that.',
                 olderNudge: 'What if it was the very last coin you needed to buy something you really wanted?',
                 teaches: 'honesty even when no one is watching.',
@@ -2381,6 +2638,7 @@ html, body { overscroll-behavior-y: none; }
                 text: 'A small squire is being teased by bigger kids near the stables. He looks upset. You are close enough to help.',
                 left: 'Step in and stand up for the little squire.',
                 right: 'Keep walking. It’s not your problem.',
+                honorable: 'left',
                 reflection: 'You walked on, knight. A true knight remembers the small ones who need him. Carry that with you.',
                 olderNudge: 'What if the bigger kids are your own friends?',
                 teaches: 'standing up for others, courage to do the kind thing.',
@@ -2390,8 +2648,10 @@ html, body { overscroll-behavior-y: none; }
               {
                 label: 'Question 3 — Sharing / Generosity',
                 text: 'You have a full basket of bread. On the road you pass a family that has had nothing to eat for two days.',
-                left: 'Share your bread with the family.',
-                right: 'Keep all the bread for yourself.',
+                /* Q3: sides SWAPPED on purpose — the shortcut sits on LEFT. */
+                left: 'Keep all the bread for yourself.',
+                right: 'Share your bread with the family.',
+                honorable: 'right',
                 reflection: 'You kept the bread, knight. A full basket is a small thing beside a hungry family. Think on it.',
                 olderNudge: 'What if you only had enough for either them or you — not both?',
                 teaches: 'generosity and caring for people in need.',
@@ -2401,8 +2661,10 @@ html, body { overscroll-behavior-y: none; }
               {
                 label: 'Question 4 — Taking Responsibility',
                 text: 'You were playing and accidentally knocked over the king’s favorite vase. It shattered. No one saw it happen.',
-                left: 'Tell the truth and say you did it.',
-                right: 'Say nothing, or let someone else take the blame.',
+                /* Q4: sides SWAPPED on purpose — the shortcut sits on LEFT. */
+                left: 'Say nothing, or let someone else take the blame.',
+                right: 'Tell the truth and say you did it.',
+                honorable: 'right',
                 reflection: 'The blame fell elsewhere, knight — but the truth always finds its way home. A knight owns what he breaks.',
                 olderNudge: 'What if telling the truth means you miss the feast tonight?',
                 teaches: 'owning your mistakes, honesty over fear.',
@@ -2414,6 +2676,7 @@ html, body { overscroll-behavior-y: none; }
                 text: 'A big feast is starting in your honor. On your way in, you see one knight struggling alone to carry a huge stack of heavy shields.',
                 left: 'Stop and help carry the shields first.',
                 right: 'Go straight to the feast. Someone else can help.',
+                honorable: 'left',
                 reflection: 'You took your seat, knight. The greatest knights are the ones who stop to help when no one is watching.',
                 olderNudge: 'What if helping means the whole feast waits on just you?',
                 teaches: 'helping others even when there’s no reward or glory in it.',
@@ -2431,7 +2694,10 @@ html, body { overscroll-behavior-y: none; }
             { type: 'trigger', room: 'room3', port: 8 },
             { type: 'delay', ms: 800 },
             { type: 'sound', room: 'room3', port: 20,
-              when: { source: 'votes', q: 'all', is: 'left' } }
+              /* All five votes were the HONORABLE side for their question
+                 (LEFT on Q1/Q2/Q5, RIGHT on Q3/Q4) — the engine resolves
+                 'honorable' per question via each question's `honorable`. */
+              when: { source: 'votes', q: 'all', is: 'honorable' } }
           ]
         },
         {
@@ -2440,6 +2706,31 @@ html, body { overscroll-behavior-y: none; }
           script: '[The show is complete. Knight the squires, take the victory photo, recap the morals they proved, and send the new knights home. Knight’s Pass tokens (optional) can be handed out at the exit — one per kid. Narration only, nothing fires.]',
           actions: [ { type: 'note' } ]
         }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'demo-game-2',
+      gameId: 'game2',
+      name: 'Demo Game 2 — Test Cue',
+      version: 3,
+      /* Throwaway demo game (Build 3) used only to prove the multi-game
+         block-offset math end to end: it has one step that fires logical
+         port 1, which resolves to physical port 11 under game2's blockBase
+         (10). Ships in the game picker; flagged to Juan as a test slot, not
+         a real second game. */
+      tracks: [
+        {
+          id: 'room1',
+          name: 'Room 1 — Demo',
+          steps: [
+            {
+              id: 'd01',
+              label: 'Demo Cue — fire logical port 1',
+              script: '(Throwaway demo game used to prove the multi-game block offset. Firing this cue sends logical port 1, which reaches the controller as physical port 11.)',
+              actions: [ { type: 'trigger', room: 'room1', port: 1 } ]
+            }
           ]
         }
       ]
@@ -2467,7 +2758,7 @@ html, body { overscroll-behavior-y: none; }
 '<p>You run the show from a <strong>tablet</strong> (iPad or Android — the same one you use for the ERCC Remote Control page), sitting outside with the camera feed. A phone works the same way as a backup. The dashboard is served to the tablet by the Game-Master PC, exactly like ERCC serves its page on port 4000:</p>' +
 '<ol>' +
 '<li><strong>On the Game-Master PC:</strong> double-click <strong>Start Dashboard Server.bat</strong> (it lives in the same folder as this dashboard file). <strong>The very first time</strong>, right-click it and choose <strong>Run as administrator</strong> — that one-time step registers the port and firewall rule. Keep the black window open during shows.</li>' +
-'<li><strong>On the tablet</strong> (connected to the <strong>same venue Wi-Fi</strong>): the black window prints an address like <strong>http://192.168.1.50:8080</strong> — type it into Safari or Chrome.</li>' +
+'<li><strong>On the tablet</strong> (connected to the <strong>same venue Wi-Fi</strong>): the black window prints an address like <strong>http://192.168.1.50:8210</strong> — type it into Safari or Chrome.</li>' +
 '<li><strong>Make it feel like an app:</strong> in Safari tap <strong>Share &rarr; Add to Home Screen</strong> (Chrome: menu &rarr; Add to Home screen). It opens full-screen with no browser bars.</li>' +
 '<li><strong>Stop the screen sleeping:</strong> set the tablet to never auto-lock during shows (iPad: Settings &rarr; Display &amp; Brightness &rarr; Auto-Lock &rarr; Never).</li>' +
 '<li>The ERCC Remote Control page stays available at <strong>http://&lt;Game-Master-PC-IP&gt;:4000</strong> — keep it in a second tab or use Split View.</li>' +
@@ -2491,7 +2782,7 @@ html, body { overscroll-behavior-y: none; }
 '<p>Some actions in the storyline only fire when a condition is met — the engine checks the condition right before running that action, and if it is not met, it quietly skips it (never an error) and logs it to the activity log.</p>' +
 '<ul>' +
 '<li><strong>What conditions exist.</strong> A condition can check the votes so far in the current question block (a specific question, the last one, whether ALL answered votes were a given side, or whether ANY were), the seals earned in that block, or the last known status of a room (its state or its current step).</li>' +
-'<li><strong>The Perfect Honor example.</strong> The Closing step now carries a bonus: after the normal door-opening trigger, the dashboard waits 800ms and then checks whether all five King\'s Questions votes were LEFT (the honorable choice). If so, it plays the Perfect Honor bonus clip (port 20) — extra praise for a group that never took the shortcut. If even one vote was RIGHT, the bonus is silently skipped and the show simply ends on the normal Closing line.</li>' +
+'<li><strong>The Perfect Honor example.</strong> The Closing step now carries a bonus: after the normal door-opening trigger, the dashboard waits 800ms and then checks whether all five King\'s Questions votes were the HONORABLE choice for their question (LEFT on Q1/Q2/Q5, RIGHT on Q3/Q4 — the sides swap on purpose). If so, it plays the Perfect Honor bonus clip (port 20) — extra praise for a group that never took the shortcut. If even one vote took the shortcut, the bonus is silently skipped and the show simply ends on the normal Closing line.</li>' +
 '<li><strong>Auto-play reflections.</strong> The King\'s Questions block is now set to auto-play: a RIGHT press automatically fires that question\'s reflection line for you (the reflection text still shows on screen, and the manual Play reflection button still works if you want to replay it).</li>' +
 '<li><strong>Where to edit conditions.</strong> Open the <strong>Editor</strong> tab, find the action row you want to make conditional, and use its <strong>Condition</strong> dropdown — choose votes, seals, or room state, then fill in the fields that appear. Leave it on (always) to keep an action unconditional.</li>' +
 '<li><strong>Skipped conditions are logged.</strong> Any time a conditional action is skipped because its condition was not met, that shows up as its own line in the activity log, so you can always see what did and did not fire and why.</li>' +
@@ -2534,8 +2825,8 @@ html, body { overscroll-behavior-y: none; }
 '<h3>The question runner (finale voting game)</h3>' +
 '<ul>' +
 '<li>When the storyline reaches the <strong>King’s Questions</strong> step, a question stepper appears: pick the <strong>age path</strong> (5-8 or 9-12), press NEXT CUE to play each question (if a voiceover is loaded), then press <strong>LEFT</strong> or <strong>RIGHT</strong> after the group votes.</li>' +
-'<li><strong>Vote buttons.</strong> The dashboard assumes <strong>LEFT = Port 6 = the honorable choice</strong> and <strong>RIGHT = Port 7 = the tempting shortcut</strong> — <strong>confirm this wiring at the venue</strong> (swap freely if your buttons are wired the other way). <strong>Either press earns a seal, and the door is never gated</strong> on the "right" answer, so the game can never stall. Five seals open the gate.</li>' +
-'<li>On a <strong>RIGHT</strong> (shortcut) press, the reflection line for that question appears — read it aloud (or play it from ports 28-32), then grant the seal. The lesson is in the words, never a penalty.</li>' +
+'<li><strong>Vote buttons.</strong> The physical wiring is <strong>venue-confirmed: LEFT = Port 6, RIGHT = Port 7</strong>. Which side is the <strong>honorable</strong> choice changes per question: <strong>LEFT on Q1/Q2/Q5, RIGHT on Q3/Q4</strong> — that swap is intentional, and the question runner tags each side honorable/shortcut on screen so you never have to remember it. <strong>Either press earns a seal, and the door is never gated</strong> on the "right" answer, so the game can never stall. Five seals open the gate.</li>' +
+'<li>On a <strong>shortcut</strong> press (RIGHT on Q1/Q2/Q5, LEFT on Q3/Q4), the reflection line for that question appears — read it aloud (or play it from ports 28-32), then grant the seal. The lesson is in the words, never a penalty.</li>' +
 '<li>By default the kids press the <strong>real physical buttons</strong> and the dashboard only records the vote. There is a small <strong>"fire chime on vote"</strong> toggle you can turn on as a backup if the hardware buttons flake — then the dashboard press also fires the chime port.</li>' +
 '</ul>' +
 
@@ -2612,8 +2903,8 @@ html, body { overscroll-behavior-y: none; }
 '<tr><td>3</td><td>2</td><td>Scale activate / tribute paid</td><td>SCALE_SOLVE_R3</td></tr>' +
 '<tr><td>3</td><td>4</td><td>Moral questions — instruction 1</td><td>CURTAIN_RISE_R3</td></tr>' +
 '<tr><td>3</td><td>5</td><td>Moral questions — instruction 2</td><td>HOW_TO_VOTE_R3</td></tr>' +
-'<tr><td>3</td><td>6</td><td>LEFT vote button (honorable)</td><td>SEAL_GRANTED (LEFT)</td></tr>' +
-'<tr><td>3</td><td>7</td><td>RIGHT vote button (shortcut)</td><td>SEAL_GRANTED (RIGHT)</td></tr>' +
+'<tr><td>3</td><td>6</td><td>LEFT vote button (honorable on Q1/Q2/Q5)</td><td>SEAL_GRANTED (LEFT)</td></tr>' +
+'<tr><td>3</td><td>7</td><td>RIGHT vote button (honorable on Q3/Q4)</td><td>SEAL_GRANTED (RIGHT)</td></tr>' +
 '<tr><td>3</td><td>8</td><td>Moral game win + final / door</td><td>CLOSING_R3</td></tr>' +
 '</table>' +
 '<p><em>Note on Room 3 order:</em> the UV hunt win (Port 3) fires BEFORE the scale (Port 2) — the hunt finishes, then the simultaneous 12-marble drop registers on the scale. The welcome speech (ENTRY_R3) lives on <strong>virtual port 21</strong> — the FORMAL START button on the Room 3 tab fires it, and the Storyline&apos;s Formal Start cue starts the game and plays it automatically.</p>' +
@@ -2679,14 +2970,29 @@ html, body { overscroll-behavior-y: none; }
  *    the JSON protocol with a no-cors fallback → 'sent'; reads try/catch →
  *    offline badge, a documented degraded mode).
  *
- * Ports: callers always pass PHYSICAL 1-indexed port numbers. This layer is
- * the ONLY place PORT_OFFSET (indexing gotcha) and TRIGGER_VALUE (polarity
- * gotcha) are applied. Log entries show both the API port and the physical
- * port so live-test debugging is unambiguous. (Venue-confirmed 2026-07-06:
+ * Ports: content fires (triggerInput/releaseInput) take the LOGICAL
+ * 1-indexed port a game's content is authored on; forceOutput,
+ * setMachineState, and mockPressInput take PHYSICAL 1-indexed port numbers
+ * unchanged — see the Build 3 paragraph below for the blockBase seam that
+ * translates logical to physical. This layer is the ONLY place PORT_OFFSET
+ * (indexing gotcha), TRIGGER_VALUE (polarity gotcha), and blockBase are
+ * applied. Log entries show both the API port and the physical port so
+ * live-test debugging is unambiguous. (Venue-confirmed 2026-07-06:
  * PORT_OFFSET = 0 and TRIGGER_VALUE = 0 — sending 0 FIRES the sensor, sending
  * 1 forces it INACTIVE. Both flags kept for safety; must agree with Part D.)
  *
  * All UUPC methods return Promises that ALWAYS resolve (never reject).
+ *
+ * Build 3 (multi-game selector): CONTENT fires — triggerInput/releaseInput,
+ * via inputOverwrite — now take the LOGICAL port a game's content is
+ * authored on (1-10). inputOverwrite adds the active game's blockBase, in
+ * ONE place, before PORT_OFFSET, to resolve the physical port the
+ * controller actually sees. Game 1 has blockBase 0, so this is a no-op for
+ * it — every existing call site keeps behaving exactly as before.
+ * forceOutput and mockPressInput are UNCHANGED: they still take PHYSICAL
+ * hardware port numbers with no blockBase translation (outputs and real
+ * sensors stay at their wired positions — see window.FDGames below and
+ * FD_CONFIG.GAMES in part-d-config.js).
  * =========================================================================== */
 (function () {
   'use strict';
@@ -2814,6 +3120,74 @@ html, body { overscroll-behavior-y: none; }
     reset: function () {
       try { window.localStorage.removeItem(LS_KEY); } catch (e) { /* ignore */ }
       fireChange();
+    }
+  };
+
+  /* Build 1 (settings backup/restore, landed 8f9d916) enumerates every fd_*
+     localStorage key live off the device rather than hardcoding a list, so
+     it already covers Build 3's additions with no extra wiring needed here:
+     ACTIVE_GAME rides inside this store's own overrides (fd_settings_v1),
+     and the per-game storyline store (fd_storylines_v1, owned by Part B) is
+     its own top-level fd_* key. Both are backed up and restored
+     automatically by that envelope. */
+
+  /* ---------------------------------------------------------------------- *
+   * FDGames — the multi-game registry accessor (Build 3). Own section,
+   * mirrors FDSettings' defensive style directly above: FD_CONFIG is read
+   * lazily and nothing here ever throws. See FD_CONFIG.GAMES in
+   * part-d-config.js for the registry itself and the grandfathering rules.
+   * ---------------------------------------------------------------------- */
+
+  function gamesList() {
+    var cfg = isPlainObject(window.FD_CONFIG) ? window.FD_CONFIG : {};
+    if (Array.isArray(cfg.GAMES) && cfg.GAMES.length > 0) return cfg.GAMES;
+    return [ { id: 'game1', name: 'The Kingdom Game', blockBase: 0, storylineId: 'kingdom-game' } ];
+  }
+
+  function activeGameId() {
+    var list = gamesList();
+    var wanted = window.FDSettings.get().ACTIVE_GAME;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === wanted) return wanted;
+    }
+    return list[0] && list[0].id;
+  }
+
+  function activeGame() {
+    var list = gamesList();
+    var id = activeGameId();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === id) return list[i];
+    }
+    return list[0];
+  }
+
+  window.FDGames = {
+    list: gamesList,
+    activeId: activeGameId,
+    active: activeGame,
+    blockBase: function () {
+      var g = activeGame();
+      return toInt(g && g.blockBase, 0);
+    },
+    // MUST return the SAME array reference as FD_CONFIG.ROOMS for game1
+    // (identity, not a copy) — that identity is what keeps the grandfathered
+    // game1 render byte-identical to the pre-multi-game dashboard.
+    rooms: function () {
+      var g = activeGame();
+      if (g && Array.isArray(g.rooms)) return g.rooms;
+      var cfg = isPlainObject(window.FD_CONFIG) ? window.FD_CONFIG : {};
+      return cfg.ROOMS;
+    },
+    soundboard: function () {
+      var g = activeGame();
+      if (g && Array.isArray(g.soundboard)) return g.soundboard;
+      var cfg = isPlainObject(window.FD_CONFIG) ? window.FD_CONFIG : {};
+      return cfg.SOUNDBOARD;
+    },
+    storylineId: function () {
+      var g = activeGame();
+      return (g && g.storylineId) || null;
     }
   };
 
@@ -3068,7 +3442,10 @@ html, body { overscroll-behavior-y: none; }
      the REAL bitmask-diff sensing path (SensorFeed in Part B), not a shortcut.
      Never advances the mock game step (teach-once world: sensors are audio +
      dashboard events only) and never grants a self-fire credit (that is the
-     point: it must look like a kid pressed it). */
+     point: it must look like a kid pressed it).
+     Build 3: physicalPort here is a PHYSICAL port with NO blockBase
+     translation — a fake player is pressing a REAL sensor, and a sensor's
+     physical position never moves when the active game changes. */
   function mockPressInput(roomId, physicalPort) {
     var s = window.FDSettings.get();
     var port = toInt(physicalPort, NaN);
@@ -3331,8 +3708,10 @@ html, body { overscroll-behavior-y: none; }
    * UUPC operations
    * ---------------------------------------------------------------------- */
 
-  // Auto-release goes through the public releaseInput so it re-reads settings
-  // (mock vs real, current PORT_OFFSET) at fire time and logs itself.
+  // Auto-release goes through attemptRelease -> inputOverwrite (with
+  // rawPhysical:true, NOT the public releaseInput — see attemptRelease
+  // below for why), which re-reads settings (mock vs real, current
+  // PORT_OFFSET) at fire time and logs itself.
   //
   // Pending releases are PERSISTED (fd_pending_releases_v1): a page reload
   // between fire and release used to leave the physical port latched under
@@ -3362,8 +3741,19 @@ html, body { overscroll-behavior-y: none; }
     writePendingReleases(map);
   }
 
+  // Internal release path ONLY. physicalPort here is already the RESOLVED
+  // PHYSICAL port stored in fd_pending_releases_v1 (see scheduleAutoRelease,
+  // called with inputOverwrite's post-blockBase "port"). Calls inputOverwrite
+  // directly with rawPhysical:true so it does NOT re-translate through the
+  // active game's blockBase — if the active game changed between fire and
+  // this replay, re-translating would release the wrong physical port.
+  // noAutoRelease:true matches releaseInput's own behavior: a release must
+  // never schedule another release. Public releaseInput(roomId, port) is
+  // untouched and keeps taking/translating LOGICAL ports for every other
+  // caller.
   function attemptRelease(roomId, physicalPort, attempt) {
-    window.UUPC.releaseInput(roomId, physicalPort).then(function (r) {
+    inputOverwrite(roomId, physicalPort, 2, 'Release port ' + physicalPort,
+      { rawPhysical: true, noAutoRelease: true }).then(function (r) {
       if (r && r.ok !== false) {
         clearPendingRelease(roomId, physicalPort);
         return;
@@ -3428,12 +3818,24 @@ html, body { overscroll-behavior-y: none; }
   // Real path: ERCC JSON write {"input_number":N,"input_state":value}.
   function inputOverwrite(roomId, physicalPort, value, label, autoReleaseOpts) {
     var s = window.FDSettings.get();
-    var port = toInt(physicalPort, NaN);
-    if (isNaN(port)) {
+    var logical = toInt(physicalPort, NaN);
+    if (isNaN(logical)) {
       var badDetail = 'invalid port "' + physicalPort + '"';
       log({ source: 'api', room: roomId, label: label, endpoint: null, ok: false, detail: badDetail });
       return Promise.resolve({ ok: false, detail: badDetail });
     }
+    // THE translation point — the only line in the whole codebase that adds
+    // a game's blockBase to a port. Everything below (apiPort, the log
+    // endpoint, the mock bit ops, scheduleAutoRelease, the real-path JSON
+    // body) uses this resolved "port". rawPhysical is set ONLY by the
+    // internal release/replay path (attemptRelease below): the pending-
+    // release map already stores the RESOLVED PHYSICAL port, so re-adding
+    // blockBase there would send the wrong port if the active game changed
+    // between fire and replay. Public releaseInput(roomId, port) callers are
+    // unaffected — they keep passing logical ports and keep translating.
+    var port = (autoReleaseOpts && autoReleaseOpts.rawPhysical)
+      ? logical
+      : logical + window.FDGames.blockBase();
     var apiPort = port + toInt(s.PORT_OFFSET, 0);
     var ep = writeEndpoint('input_number', apiPort, value, port);
 
@@ -3461,7 +3863,7 @@ html, body { overscroll-behavior-y: none; }
         }
         log({ source: 'api', room: roomId, label: label, endpoint: ep, ok: true, detail: detail });
         if (autoReleaseOpts && !autoReleaseOpts.noAutoRelease) scheduleAutoRelease(roomId, port, s);
-        return { ok: true, detail: detail };
+        return { ok: true, detail: detail, physicalPort: port };
       });
     }
 
@@ -3483,6 +3885,7 @@ html, body { overscroll-behavior-y: none; }
         if (r.ok !== false && autoReleaseOpts && !autoReleaseOpts.noAutoRelease) {
           scheduleAutoRelease(roomId, port, s);
         }
+        r.physicalPort = port;
         return r;
       });
     });
@@ -3499,11 +3902,15 @@ html, body { overscroll-behavior-y: none; }
       'Trigger port ' + physicalPort, opts || {}).then(function (r) {
         // Announce sent triggers so automation (auto-sync) can net out
         // self-caused step advances. Never let listeners break the call.
+        // physicalPort in the event detail is the RESOLVED physical port
+        // inputOverwrite returned (post-blockBase) — read it from the
+        // result rather than re-deriving it, so the arithmetic stays in
+        // the one place it belongs.
         if (r && (r.ok === true || r.ok === 'sent')) {
           try {
             if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
               document.dispatchEvent(new CustomEvent('fd:trigger-sent', {
-                detail: { room: roomId, physicalPort: toInt(physicalPort, 0) }
+                detail: { room: roomId, physicalPort: r.physicalPort }
               }));
             }
           } catch (e) { /* ignore */ }
@@ -3531,6 +3938,9 @@ html, body { overscroll-behavior-y: none; }
       log({ source: 'api', room: roomId, label: label, endpoint: null, ok: false, detail: badDetail });
       return Promise.resolve({ ok: false, detail: badDetail });
     }
+    // NO blockBase here — outputs are physical hardware positions. Per-game
+    // output routing is a Path A vs Path B hardware decision, deliberately
+    // deferred (multi-game spec §5); this stays PORT_OFFSET-only.
     var apiPort = port + toInt(s.PORT_OFFSET, 0);
     var ep = writeEndpoint('output_number', apiPort, v, port);
 
@@ -3911,6 +4321,12 @@ html, body { overscroll-behavior-y: none; }
     if (store.storylines.length === 0) {
       seedFromBuiltins(store);
     }
+    /* Build 3: every storyline belongs to a game. Any pre-existing export or
+       localStorage entry missing a valid gameId IS Kingdom content, so it
+       defaults to 'game1' — this is the grandfathering rule. */
+    store.storylines.forEach(function (sl) {
+      if (sl && (typeof sl.gameId !== 'string' || !sl.gameId)) sl.gameId = 'game1';
+    });
     if (!store.activeId || !findStoryline(store, store.activeId)) {
       store.activeId = store.storylines.length ? store.storylines[0].id : null;
     }
@@ -3935,6 +4351,110 @@ html, body { overscroll-behavior-y: none; }
     var n = 2;
     while (findStoryline(store, id)) { id = base + '-' + n; n++; }
     return id;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Build 3: per-game active tracking + game sync                       */
+  /* ------------------------------------------------------------------ */
+
+  /* window.FDGames.activeId(), defensively — mirrors Part A's own guard
+     style. Falls back to 'game1' if FDGames is absent or throws (e.g. this
+     module loaded standalone, as in the vm smoke test). */
+  function currentGameId() {
+    try {
+      if (window.FDGames && typeof window.FDGames.activeId === 'function') {
+        var g = window.FDGames.activeId();
+        if (typeof g === 'string' && g) return g;
+      }
+    } catch (e) { /* fall through */ }
+    return 'game1';
+  }
+
+  /* store.activeIdByGame is created on demand — most stores only ever need
+     the one entry for the game currently in play. */
+  function ensureActiveIdByGame(store) {
+    if (!store.activeIdByGame || typeof store.activeIdByGame !== 'object' || Array.isArray(store.activeIdByGame)) {
+      store.activeIdByGame = {};
+    }
+    return store.activeIdByGame;
+  }
+
+  /* The ONE place that sets store.activeId — also records the choice under
+     the storyline's own gameId so leaving a game and coming back returns to
+     the same storyline. */
+  function setActiveStoryline(store, id) {
+    store.activeId = id;
+    var sl = findStoryline(store, id);
+    var gid = (sl && typeof sl.gameId === 'string' && sl.gameId) ? sl.gameId : 'game1';
+    ensureActiveIdByGame(store)[gid] = id;
+  }
+
+  /* Display name for a gameId, falling back to the raw id (FDGames absent,
+     or the id belongs to a game no longer in the registry). */
+  function gameLabelFor(gid) {
+    try {
+      if (window.FDGames && typeof window.FDGames.list === 'function') {
+        var list = window.FDGames.list();
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].id === gid) return list[i].name || gid;
+        }
+      }
+    } catch (e) { /* fall through */ }
+    return gid;
+  }
+
+  /* Keep the active storyline in sync with the active game. Resolution
+     order: (1) the storyline already active if it already belongs to this
+     game, (2) the storyline this game was last on (activeIdByGame), (3) the
+     first storyline in the store for this game, (4) top-up seed this game's
+     builtin(s) from FD_BUILTIN_STORYLINES, (5) give up and log it — a game
+     with no storyline and no builtin. Called at the top of mountRunner and
+     mountEditor (before first render), and exposed as
+     window.StorylineEngine.syncActiveGame for Task 4's game picker to call
+     right after it flips ACTIVE_GAME. */
+  function syncActiveGameStoryline() {
+    var store = getStore();
+    var gid = currentGameId();
+
+    var current = store.activeId ? findStoryline(store, store.activeId) : null;
+    if (current && current.gameId === gid) return; /* already on the right game */
+
+    var abg = ensureActiveIdByGame(store);
+    var resolved = null;
+
+    var rememberedId = abg[gid];
+    if (rememberedId) {
+      var remembered = findStoryline(store, rememberedId);
+      if (remembered && remembered.gameId === gid) resolved = remembered;
+    }
+
+    if (!resolved) {
+      for (var i = 0; i < store.storylines.length; i++) {
+        if (store.storylines[i] && store.storylines[i].gameId === gid) { resolved = store.storylines[i]; break; }
+      }
+    }
+
+    if (!resolved && Array.isArray(window.FD_BUILTIN_STORYLINES)) {
+      var seeded = null;
+      for (var b = 0; b < window.FD_BUILTIN_STORYLINES.length; b++) {
+        var builtin = window.FD_BUILTIN_STORYLINES[b];
+        if (builtin && builtin.gameId === gid && !findStoryline(store, builtin.id)) {
+          var copy = deepCopy(builtin);
+          store.storylines.push(copy);
+          if (!seeded) seeded = copy;
+        }
+      }
+      resolved = seeded;
+    }
+
+    if (!resolved) {
+      editorLog('Game sync', 'no storyline (existing or builtin) found for game "' + gid + '" — active storyline left unchanged');
+      return;
+    }
+
+    store.activeId = resolved.id;
+    abg[gid] = resolved.id;
+    saveStore();
   }
 
   /* ------------------------------------------------------------------ */
@@ -4213,7 +4733,9 @@ html, body { overscroll-behavior-y: none; }
 
   /* Resolve the votes/seals of the nearest question block EARLIER in `track`
      than `fromIndex` (or the only block in the track). Returns
-     { votes:[...], seals:N } or null when no block is found / not answered.
+     { votes:[...], seals:N, questions:[...] } or null when no block is found /
+     not answered — `questions` carries the block's question defs so vote
+     conditions can resolve each question's honorable side.
      Reads the live `qb` when it is that block, else the persisted qbResults. */
   function nearestEarlierQb(track, st, fromIndex) {
     if (!track || !Array.isArray(track.steps) || !st) return null;
@@ -4224,12 +4746,14 @@ html, body { overscroll-behavior-y: none; }
         Array.isArray(step.questionBlock.questions)) {
         /* Live block currently open at this index? Read its live votes/seals. */
         if (st.qb && st.qb.stepIndex === i && Array.isArray(st.qb.votes)) {
-          return { votes: st.qb.votes.slice(), seals: countVotes(st.qb.votes) };
+          return { votes: st.qb.votes.slice(), seals: countVotes(st.qb.votes),
+            questions: step.questionBlock.questions };
         }
         /* Otherwise a persisted snapshot from when it completed. */
         var res = st.qbResults ? st.qbResults[i] : null;
         if (res && Array.isArray(res.votes)) {
-          return { votes: res.votes.slice(), seals: typeof res.seals === 'number' ? res.seals : countVotes(res.votes) };
+          return { votes: res.votes.slice(), seals: typeof res.seals === 'number' ? res.seals : countVotes(res.votes),
+            questions: step.questionBlock.questions };
         }
         return null; /* found the block but it has no recorded votes yet */
       }
@@ -4237,41 +4761,83 @@ html, body { overscroll-behavior-y: none; }
     return null;
   }
 
-  /* Evaluate a `votes` condition against a resolved { votes } object. */
+  /* --------------------------------------------------------------------
+     VOTE POLARITY (decided 2026-07-16). Votes are stored as the PHYSICAL
+     side pressed ('left'/'right') — the wiring is fixed and venue-confirmed:
+     LEFT = port 6, RIGHT = port 7. The MORAL meaning of a side is
+     per-question: a question may carry `honorable: 'left'|'right'`; absent
+     means 'left', which preserves every storyline authored before the
+     Q3/Q4 swap (in the built-in Kingdom Game, Q3 and Q4 are honorable =
+     RIGHT on purpose). A `votes` condition's `is` may therefore name the
+     raw side ('left'/'right') or the meaning ('honorable'/'shortcut'),
+     which is resolved against the block's question list at eval time.
+     -------------------------------------------------------------------- */
+
+  /* Which physical side is the HONORABLE choice for this question. */
+  function honorableSide(qDef) {
+    return (qDef && qDef.honorable === 'right') ? 'right' : 'left';
+  }
+
+  /* Build 3 fix: vote-choice colors must follow MEANING, not physical side,
+     so an honorable RIGHT (Q3/Q4) renders the same green as an honorable
+     LEFT (Q1/Q2/Q5) instead of contradicting its own "honorable"/"shortcut"
+     text tag. Returns 'hon' | 'short' for a real vote ('left'/'right'),
+     null otherwise (e.g. an unanswered qb.votes[i]). Drives both the
+     read-aloud choice cards (sl-choice-hon/sl-choice-short) and the Q1..Qn
+     vote-history dots (sl-qdot-hon/sl-qdot-short) in renderQuestionPanelV2. */
+  function voteMeaningClass(side, qDef) {
+    if (side !== 'left' && side !== 'right') return null;
+    return (side === honorableSide(qDef)) ? 'hon' : 'short';
+  }
+
+  /* True when vote index `i` matches `is` — a raw side or a per-question
+     meaning. Unanswered slots never match. */
+  function voteMatches(votes, i, is, questions) {
+    var side = votes[i];
+    if (side !== 'left' && side !== 'right') return false;
+    if (is === 'left' || is === 'right') return side === is;
+    var hon = honorableSide(questions && questions[i]);
+    return (is === 'honorable') ? (side === hon) : (side !== hon);
+  }
+
+  /* Evaluate a `votes` condition against a resolved { votes, questions } object. */
   function evalVotes(when, qbRes) {
     if (!qbRes || !Array.isArray(qbRes.votes)) return false;
     var is = when.is;
-    if (is !== 'left' && is !== 'right') return false; /* malformed */
+    if (is !== 'left' && is !== 'right' && is !== 'honorable' && is !== 'shortcut') {
+      return false; /* malformed */
+    }
     var votes = qbRes.votes;
+    var questions = qbRes.questions;
     var q = when.q;
 
     if (typeof q === 'number') {
       /* 1-based question index. */
       if (q < 1 || q > votes.length) return false;
-      return votes[q - 1] === is;
+      return voteMatches(votes, q - 1, is, questions);
     }
     if (q === 'last') {
       /* Most recent recorded (answered) vote. */
       for (var i = votes.length - 1; i >= 0; i--) {
-        if (votes[i] === 'left' || votes[i] === 'right') return votes[i] === is;
+        if (votes[i] === 'left' || votes[i] === 'right') return voteMatches(votes, i, is, questions);
       }
       return false; /* none answered */
     }
     if (q === 'all') {
-      /* Every ANSWERED vote is `is`; false if none answered. */
+      /* Every ANSWERED vote matches `is`; false if none answered. */
       var any = false;
       for (var j = 0; j < votes.length; j++) {
         if (votes[j] === 'left' || votes[j] === 'right') {
           any = true;
-          if (votes[j] !== is) return false;
+          if (!voteMatches(votes, j, is, questions)) return false;
         }
       }
       return any;
     }
     if (q === 'any') {
-      /* At least one answered vote is `is`. */
+      /* At least one answered vote matches `is`. */
       for (var k = 0; k < votes.length; k++) {
-        if (votes[k] === is) return true;
+        if (voteMatches(votes, k, is, questions)) return true;
       }
       return false;
     }
@@ -4354,10 +4920,13 @@ html, body { overscroll-behavior-y: none; }
 
       var src = when.source;
       if (src === 'votes') {
-        /* q must be a number or one of the keyword strings; is must be left/right. */
+        /* q must be a number or one of the keyword strings; is must be a
+           physical side (left/right) or a per-question meaning
+           (honorable/shortcut). */
         var qOk = (typeof when.q === 'number') ||
           when.q === 'last' || when.q === 'all' || when.q === 'any';
-        if (!qOk || (when.is !== 'left' && when.is !== 'right')) {
+        if (!qOk || (when.is !== 'left' && when.is !== 'right' &&
+          when.is !== 'honorable' && when.is !== 'shortcut')) {
           return { met: false, reason: 'invalid' };
         }
         var qbRes = nearestEarlierQb(track, st, stepIndex);
@@ -5275,11 +5844,12 @@ html, body { overscroll-behavior-y: none; }
   }
 
   /* v2 vote press (LEFT or RIGHT). Ungated: EITHER side records the vote, grants
-     a seal, and auto-advances to the next question. RIGHT additionally reveals the
-     reflection line. If fireChimeOnVote, the press also fires that side's chime
-     port. If autoPlayReflection, a RIGHT press auto-fires the question's
-     reflectionPort. A per-question leftPort (when present) auto-fires on LEFT.
-     Never gates progression on which side was pressed. */
+     a seal, and auto-advances to the next question. A SHORTCUT press (the side
+     that is not this question's honorable side — see honorableSide) additionally
+     reveals the reflection line. If fireChimeOnVote, the press also fires that
+     side's chime port. If autoPlayReflection, a shortcut press auto-fires the
+     question's reflectionPort. A per-question leftPort (when present) auto-fires
+     on the honorable press. Never gates progression on which side was pressed. */
   function onVote(side) {
     if (firing) return;
     if (Date.now() - lastVoteTs < VOTE_LOCKOUT_MS) return; /* double-tap guard */
@@ -5291,6 +5861,9 @@ html, body { overscroll-behavior-y: none; }
 
     var qDef = def.questions[st.qb.qIndex] || {};
     var qLabel = qDef.label || ('Question ' + (st.qb.qIndex + 1));
+    /* Per-question polarity: is THIS press the honorable choice here? */
+    var isHonorable = (side === honorableSide(qDef));
+    var meaning = isHonorable ? 'honorable' : 'shortcut';
     var sideBtn = def.voteButtons ? def.voteButtons[side] : null;
     var chimePort = (sideBtn && typeof sideBtn.port === 'number') ? sideBtn.port : null;
     var doChime = !!def.fireChimeOnVote;
@@ -5304,7 +5877,7 @@ html, body { overscroll-behavior-y: none; }
     if (doChime && chimePort !== null) {
       if (U && U.triggerInput) {
         runnerLog(def.room || null, 'Vote: ' + side.toUpperCase() + ' — Q' + (st.qb.qIndex + 1), true,
-          'chime fired → ' + (def.room || 'room3') + ' port ' + chimePort + ' (' + qLabel + ')');
+          'chime fired → ' + (def.room || 'room3') + ' port ' + chimePort + ' (' + qLabel + ' — ' + meaning + ')');
         work = U.triggerInput(def.room, chimePort);
       } else {
         runnerLog(def.room || null, 'Vote: ' + side.toUpperCase() + ' — Q' + (st.qb.qIndex + 1), false,
@@ -5313,22 +5886,23 @@ html, body { overscroll-behavior-y: none; }
       }
     } else {
       runnerLog(def.room || null, 'Vote: ' + side.toUpperCase() + ' — Q' + (st.qb.qIndex + 1), true,
-        'vote recorded (' + qLabel + ') — kids pressed the real button' +
+        'vote recorded (' + qLabel + ' — ' + meaning + ') — kids pressed the real button' +
         (chimePort !== null ? ', dashboard chime off' : ''));
       work = Promise.resolve();
     }
 
     /* Auto-fire the chosen answer's audio (hands-free), chained after the vote work.
-       RIGHT: autoPlayReflection fires reflectionPort. LEFT: per-question leftPort
-       (when present) fires the honorable-choice audio. */
+       Shortcut press: autoPlayReflection fires reflectionPort. Honorable press:
+       per-question leftPort (when present) fires the honorable-choice audio — the
+       field name survives from the pre-swap era when honorable was always LEFT. */
     var autoPort = null;
     var autoLabel = null;
-    if (side === 'right' && def.autoPlayReflection && typeof qDef.reflectionPort === 'number') {
+    if (!isHonorable && def.autoPlayReflection && typeof qDef.reflectionPort === 'number') {
       autoPort = qDef.reflectionPort;
       autoLabel = 'auto reflection';
-    } else if (side === 'left' && typeof qDef.leftPort === 'number') {
+    } else if (isHonorable && typeof qDef.leftPort === 'number') {
       autoPort = qDef.leftPort;
-      autoLabel = 'auto LEFT audio';
+      autoLabel = 'auto honorable audio';
     }
     if (autoPort !== null) {
       work = work.then(function () {
@@ -5348,13 +5922,14 @@ html, body { overscroll-behavior-y: none; }
       /* Record the vote + grant a seal. Dashboard-local bookkeeping only. */
       st.qb.votes[st.qb.qIndex] = side;
       /* Keep the legacy answers array meaningful for anything that reads it:
-         LEFT (honorable) = true, RIGHT (shortcut) = false. Never gates anything. */
-      st.qb.answers[st.qb.qIndex] = (side === 'left');
+         honorable = true, shortcut = false (resolved per question). Never
+         gates anything. */
+      st.qb.answers[st.qb.qIndex] = isHonorable;
       st.qb.seals = countVotes(st.qb.votes);
       /* Keep a persistent snapshot for later conditional actions (v5 `when`). */
       recordQbResult(st, st.qb.stepIndex, st.qb.votes, st.qb.seals);
       var target = qbSealsTarget(def);
-      var revealReflection = (side === 'right');
+      var revealReflection = !isHonorable;
 
       if (st.qb.qIndex + 1 < st.qb.answers.length && st.qb.seals < target) {
         /* Advance to the next question. RIGHT keeps its reflection visible until
@@ -5750,7 +6325,11 @@ html, body { overscroll-behavior-y: none; }
 
      Suppression: dashboard-fired triggers (fd:trigger-sent) grant a per-
      room:port credit; a matching bit edge consumes the credit and is NOT
-     emitted — dashboard audio never masquerades as a player press. */
+     emitted — dashboard audio never masquerades as a player press.
+
+     Build 3: every port here (diffInputBits, waitFor, fd:trigger-sent) is
+     PHYSICAL — sensors are never block-shifted by a game's blockBase.
+     Per-game sensor routing is the deferred Path A/B decision (spec §5). */
 
   var SENSOR_DEBOUNCE_MS = 2000;   /* max one press per room:port per 2 s */
   var SENSOR_BUFFER_MS = 60000;    /* recent-press ring buffer horizon */
@@ -6438,12 +7017,14 @@ html, body { overscroll-behavior-y: none; }
     }));
     panel.appendChild(sealsRow);
 
-    /* Q1..Qn stepper dots (voted = filled) */
+    /* Q1..Qn stepper dots (voted = filled, colored by MEANING not side —
+       see voteMeaningClass) */
     var qdots = h('div', { className: 'sl-qdots' });
     questions.forEach(function (q, i) {
       var cls = 'sl-qdot';
-      if (qb.votes[i] === 'left') cls += ' sl-qdot-left';
-      else if (qb.votes[i] === 'right') cls += ' sl-qdot-right';
+      var voteCls = voteMeaningClass(qb.votes[i], q);
+      if (voteCls === 'hon') cls += ' sl-qdot-hon';
+      else if (voteCls === 'short') cls += ' sl-qdot-short';
       if (!qb.complete && i === qb.qIndex) cls += ' sl-qdot-current';
       qdots.appendChild(h('span', { className: cls, text: 'Q' + (i + 1) }));
     });
@@ -6479,6 +7060,9 @@ html, body { overscroll-behavior-y: none; }
     if (!qb.complete) {
       var q = questions[qb.qIndex] || {};
       var slotPort = (q.slots && typeof q.slots[qb.agePath] === 'number') ? q.slots[qb.agePath] : null;
+      /* Which side is honorable for THIS question (per-question polarity —
+         Q3/Q4 swap to RIGHT in the built-in Kingdom Game). */
+      var honSide = honorableSide(q);
 
       /* Read-aloud card: full question text + both choices. */
       var card = h('div', { className: 'sl-readaloud' });
@@ -6486,12 +7070,12 @@ html, body { overscroll-behavior-y: none; }
       card.appendChild(h('div', { className: 'sl-qcurrent', text: q.label || ('Question ' + (qb.qIndex + 1)) }));
       if (q.text) card.appendChild(h('div', { className: 'sl-qtext', text: q.text }));
       var choices = h('div', { className: 'sl-choices' });
-      choices.appendChild(h('div', { className: 'sl-choice sl-choice-left' }, [
-        h('span', { className: 'sl-choice-tag', text: 'LEFT' }),
+      choices.appendChild(h('div', { className: 'sl-choice sl-choice-' + voteMeaningClass('left', q) }, [
+        h('span', { className: 'sl-choice-tag', text: 'LEFT — ' + (honSide === 'left' ? 'honorable' : 'shortcut') }),
         h('span', { className: 'sl-choice-text', text: q.left || '(left choice)' })
       ]));
-      choices.appendChild(h('div', { className: 'sl-choice sl-choice-right' }, [
-        h('span', { className: 'sl-choice-tag', text: 'RIGHT' }),
+      choices.appendChild(h('div', { className: 'sl-choice sl-choice-' + voteMeaningClass('right', q) }, [
+        h('span', { className: 'sl-choice-tag', text: 'RIGHT — ' + (honSide === 'right' ? 'honorable' : 'shortcut') }),
         h('span', { className: 'sl-choice-text', text: q.right || '(right choice)' })
       ]));
       card.appendChild(choices);
@@ -6518,22 +7102,29 @@ html, body { overscroll-behavior-y: none; }
         panel.appendChild(h('div', { className: 'sl-qslot', text: 'No audio slot for this age path — read the question aloud.' }));
       }
 
-      /* Big LEFT / RIGHT vote buttons. */
+      /* Big LEFT / RIGHT vote buttons. Labels, handlers, and the physical
+         side each button fires are untouched; only the COLOR class follows
+         the current question's meaning (voteMeaningClass — green =
+         honorable, amber = shortcut), re-resolved on every render so it
+         tracks the block as it advances. sl-vote-left/right stay on the
+         elements as purely structural side markers. */
       panel.appendChild(h('div', { className: 'sl-votes' }, [
         h('button', {
-          className: 'fd-btn fd-btn-big sl-vote sl-vote-left', type: 'button', disabled: firing,
+          className: 'fd-btn fd-btn-big sl-vote sl-vote-left sl-vote-' + voteMeaningClass('left', q),
+          type: 'button', disabled: firing,
           onclick: function () { onVote('left'); },
           text: leftBtn.label || 'LEFT'
         }),
         h('button', {
-          className: 'fd-btn fd-btn-big sl-vote sl-vote-right', type: 'button', disabled: firing,
+          className: 'fd-btn fd-btn-big sl-vote sl-vote-right sl-vote-' + voteMeaningClass('right', q),
+          type: 'button', disabled: firing,
           onclick: function () { onVote('right'); },
           text: rightBtn.label || 'RIGHT'
         })
       ]));
     }
 
-    /* Reflection block (RIGHT press only) — stays until next question plays. */
+    /* Reflection block (shortcut press only) — stays until next question plays. */
     if (qb.reflectionVisible) {
       var ri = (typeof qb.reflectionForIndex === 'number') ? qb.reflectionForIndex : qb.qIndex;
       var rq = questions[ri] || {};
@@ -6895,15 +7486,18 @@ html, body { overscroll-behavior-y: none; }
   function renderMgmtBar(store, sl) {
     var bar = h('div', { className: 'sl-mgmt' });
 
-    /* Active-storyline selector */
+    /* Active-storyline selector — scoped to the active game only (Build 3):
+       a storyline belonging to a different game never shows up here. */
+    var mgmtGameId = currentGameId();
     var sel = h('select', { className: 'sl-select', 'aria-label': 'Active storyline' });
     store.storylines.forEach(function (s) {
+      if (!s || s.gameId !== mgmtGameId) return;
       var opt = h('option', { value: s.id, text: s.name || s.id });
       if (s.id === store.activeId) opt.selected = true;
       sel.appendChild(opt);
     });
     sel.addEventListener('change', function () {
-      store.activeId = sel.value;
+      setActiveStoryline(store, sel.value);
       edState.editingIndex = null;
       edState.draft = null;
       edState.renaming = false;
@@ -6920,9 +7514,9 @@ html, body { overscroll-behavior-y: none; }
       className: 'fd-btn sl-mgmt-btn', type: 'button', text: 'New',
       onclick: function () {
         var id = uniqueStorylineId('storyline-' + randomSuffix());
-        var fresh = { id: id, name: 'Untitled storyline', version: 1, steps: [] };
+        var fresh = { id: id, name: 'Untitled storyline', version: 1, steps: [], gameId: currentGameId() };
         store.storylines.push(fresh);
-        store.activeId = id;
+        setActiveStoryline(store, id);
         edState.editingIndex = null; edState.draft = null;
         edState.editTrackId = null; edState.addingTrack = false; edState.renamingTrack = false;
         edState.renaming = true;
@@ -6941,7 +7535,7 @@ html, body { overscroll-behavior-y: none; }
         copy.id = uniqueStorylineId(sl.id + '-copy');
         copy.name = (sl.name || sl.id) + ' (copy)';
         store.storylines.push(copy);
-        store.activeId = copy.id;
+        setActiveStoryline(store, copy.id);
         edState.editingIndex = null; edState.draft = null;
         edState.editTrackId = null; edState.addingTrack = false; edState.renamingTrack = false;
         setMsg('ok', 'Duplicated as "' + copy.name + '".');
@@ -6966,8 +7560,11 @@ html, body { overscroll-behavior-y: none; }
       if (!sl) return;
       var name = sl.name || sl.id;
       store.storylines = store.storylines.filter(function (s) { return s.id !== sl.id; });
-      if (store.storylines.length === 0) seedFromBuiltins(store);
-      store.activeId = store.storylines.length ? store.storylines[0].id : null;
+      /* Build 3: resolve the next active storyline scoped to the active
+         game (top-up seeds that game's builtin back in if this was its
+         last storyline) instead of an unconditional global reseed +
+         first-storyline fallback. */
+      syncActiveGameStoryline();
       edState.editingIndex = null; edState.draft = null; edState.renaming = false;
       edState.editTrackId = null; edState.addingTrack = false; edState.renamingTrack = false;
       setMsg('ok', 'Deleted "' + name + '".');
@@ -7162,6 +7759,11 @@ html, body { overscroll-behavior-y: none; }
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return 'File is not a storyline object.';
     if (typeof obj.id !== 'string' || !obj.id) return 'Storyline is missing an "id".';
     if (typeof obj.name !== 'string' || !obj.name) return 'Storyline is missing a "name".';
+    /* Build 3: gameId is optional on import (migrateStoryline defaults it to
+       'game1' below) — only reject it if present and malformed. */
+    if (obj.gameId !== undefined && (typeof obj.gameId !== 'string' || !obj.gameId)) {
+      return 'Storyline "gameId" must be a non-empty string.';
+    }
 
     var hasTracks = Array.isArray(obj.tracks);
     var hasSteps = Array.isArray(obj.steps);
@@ -7250,6 +7852,9 @@ html, body { overscroll-behavior-y: none; }
      no content is rewritten. Files exported here read "version": 4. */
   function migrateStoryline(obj) {
     if (typeof obj.version !== 'number' || obj.version < 4) obj.version = 4;
+    /* Build 3: every pre-existing export IS Kingdom content — same
+       grandfathering rule as getStore(). */
+    if (typeof obj.gameId !== 'string' || !obj.gameId) obj.gameId = 'game1';
     return obj;
   }
 
@@ -7289,12 +7894,33 @@ html, body { overscroll-behavior-y: none; }
     } else {
       store.storylines.push(obj);
     }
-    store.activeId = obj.id;
+    /* Build 3: same-game imports behave exactly as before (become active).
+       A storyline imported for a DIFFERENT game is still imported — it just
+       doesn't steal the active slot from the game currently in play. */
+    var gid = currentGameId();
+    var msg;
+    if (obj.gameId === gid) {
+      setActiveStoryline(store, obj.id);
+      msg = 'Imported "' + obj.name + '"' + (overwrote ? ' (replaced existing)' : '') + ' — it is now the active storyline.';
+    } else {
+      ensureActiveIdByGame(store)[obj.gameId] = obj.id;
+      msg = 'Imported "' + obj.name + '"' + (overwrote ? ' (replaced existing)' : '') +
+        ' — it belongs to ' + gameLabelFor(obj.gameId) + ' (switch games to run it).';
+    }
     edState.pendingImport = null;
     edState.editingIndex = null; edState.draft = null;
     edState.editTrackId = null; edState.addingTrack = false; edState.renamingTrack = false;
-    setMsg('ok', 'Imported "' + obj.name + '"' + (overwrote ? ' (replaced existing)' : '') + ' — it is now the active storyline.');
+    setMsg('ok', msg);
     saveStore();
+    /* Build 3 fix: an overwrite-import whose id collides with a storyline
+       belonging to a DIFFERENT game mutates that stored object in place
+       (store.storylines[i] = obj above). If store.activeId (or
+       activeIdByGame) still pointed the CURRENTLY ACTIVE game at that id,
+       it would now resolve to a foreign game's storyline until the next
+       mount. Re-sync right away instead — idempotent for same-game imports
+       (early-returns when the active storyline already matches the active
+       game; see syncActiveGameStoryline above). */
+    syncActiveGameStoryline();
     editorLog('Import storyline', '"' + obj.name + '" (' + obj.id + ')' + (overwrote ? ' overwrote existing' : ''));
     refreshAll();
   }
@@ -7817,7 +8443,7 @@ html, body { overscroll-behavior-y: none; }
   function defaultWhen(kind) {
     var rooms = roomOptions();
     var firstRoom = rooms.length ? rooms[0].id : 'room1';
-    if (kind === 'votes') return { source: 'votes', q: 'all', is: 'left' };
+    if (kind === 'votes') return { source: 'votes', q: 'all', is: 'honorable' };
     if (kind === 'seals') return { source: 'seals', op: '>=', value: 3 };
     if (kind === 'roomState') return { source: 'roomState', room: firstRoom, field: 'machineState', op: '==', value: 2 };
     if (kind === 'var') return { source: 'var', name: 'flag', op: '==', value: true };
@@ -7941,7 +8567,8 @@ html, body { overscroll-behavior-y: none; }
   /* Leaf field rows for one simple condition (votes/seals/roomState/var/sensor). */
   function renderWhenLeafFields(box, w, kind) {
     if (kind === 'votes' && w) {
-      /* q select: 1..5 + last/all/any ; is select: left/right */
+      /* q select: 1..5 + last/all/any ; is select: honorable/shortcut
+         (per-question meaning) or left/right (raw physical side) */
       var qSel = h('select', { className: 'sl-select sl-cond-q' });
       [['all', 'all questions'], ['any', 'any question'], ['last', 'last vote'],
        ['1', 'Q1'], ['2', 'Q2'], ['3', 'Q3'], ['4', 'Q4'], ['5', 'Q5']].forEach(function (o) {
@@ -7957,10 +8584,12 @@ html, body { overscroll-behavior-y: none; }
       box.appendChild(h('span', { className: 'sl-cond-op', text: 'is' }));
 
       var isSel = h('select', { className: 'sl-select sl-cond-is' }, [
-        h('option', { value: 'left', text: 'LEFT (honorable)' }),
-        h('option', { value: 'right', text: 'RIGHT (shortcut)' })
+        h('option', { value: 'honorable', text: 'HONORABLE (that question’s honorable side)' }),
+        h('option', { value: 'shortcut', text: 'SHORTCUT (that question’s tempting side)' }),
+        h('option', { value: 'left', text: 'LEFT (physical side)' }),
+        h('option', { value: 'right', text: 'RIGHT (physical side)' })
       ]);
-      isSel.value = (w.is === 'right') ? 'right' : 'left';
+      isSel.value = (w.is === 'right' || w.is === 'honorable' || w.is === 'shortcut') ? w.is : 'left';
       isSel.addEventListener('change', function () { w.is = isSel.value; });
       box.appendChild(isSel);
     } else if (kind === 'seals' && w) {
@@ -8301,8 +8930,9 @@ html, body { overscroll-behavior-y: none; }
   }
 
   /* v2 editor form: block-level sealsTarget + fireChimeOnVote, and per-question
-     label/text/left/right/reflection/olderNudge/reflectionPort/slots. Bound
-     directly to the draft; buildV2QuestionStep emits only present fields on save. */
+     label/text/left/right/honorable/reflection/olderNudge/reflectionPort/slots.
+     Bound directly to the draft; buildV2QuestionStep emits only present fields
+     on save. */
   function renderQuestionBlockFormV2(d) {
     var qb = d.questionBlock;
     var box = h('div', { className: 'sl-qb-editor sl-qb-editor-v2' });
@@ -8337,13 +8967,14 @@ html, body { overscroll-behavior-y: none; }
     chimeWrap.appendChild(h('span', { text: ' Fire chime on vote (dashboard press also fires the LEFT/RIGHT port)' }));
     box.appendChild(fieldRow('Chime backup', chimeWrap));
 
-    /* autoPlayReflection (v5): RIGHT press auto-fires the question's reflectionPort. */
+    /* autoPlayReflection (v5): a shortcut press auto-fires the question's
+       reflectionPort (the shortcut side is per-question — see honorableSide). */
     var reflWrap = h('label', { className: 'sl-chime-toggle sl-autoreflect-toggle' });
     var reflBox = h('input', { type: 'checkbox' });
     reflBox.checked = !!qb.autoPlayReflection;
     reflBox.addEventListener('change', function () { qb.autoPlayReflection = reflBox.checked; });
     reflWrap.appendChild(reflBox);
-    reflWrap.appendChild(h('span', { text: ' Auto-play reflection on RIGHT (chosen answer plays its audio hands-free)' }));
+    reflWrap.appendChild(h('span', { text: ' Auto-play reflection on the shortcut press (the reflection audio plays hands-free)' }));
     box.appendChild(fieldRow('Auto reflection', reflWrap));
 
     /* Vote button labels + ports */
@@ -8375,9 +9006,21 @@ html, body { overscroll-behavior-y: none; }
 
       qbox.appendChild(textField('Label', q.label, function (v) { q.label = v; }, 'Question ' + (i + 1), false));
       qbox.appendChild(textField('Question text', q.text, function (v) { q.text = v; }, 'Read-aloud question text', true));
-      qbox.appendChild(textField('LEFT choice', q.left, function (v) { q.left = v; }, 'The honorable choice', false));
-      qbox.appendChild(textField('RIGHT choice', q.right, function (v) { q.right = v; }, 'The tempting shortcut', false));
-      qbox.appendChild(textField('Reflection (after RIGHT)', q.reflection, function (v) { q.reflection = v; }, 'Herald reflection line', true));
+      qbox.appendChild(textField('LEFT choice', q.left, function (v) { q.left = v; }, 'What the LEFT button chooses', false));
+      qbox.appendChild(textField('RIGHT choice', q.right, function (v) { q.right = v; }, 'What the RIGHT button chooses', false));
+
+      /* Per-question polarity: which physical side is the honorable choice.
+         Absent = LEFT (the pre-swap default); the built-in Kingdom Game sets
+         RIGHT on Q3/Q4. */
+      var honSel = h('select', { className: 'sl-select sl-q-honorable' }, [
+        h('option', { value: 'left', text: 'LEFT is honorable' }),
+        h('option', { value: 'right', text: 'RIGHT is honorable' })
+      ]);
+      honSel.value = (q.honorable === 'right') ? 'right' : 'left';
+      honSel.addEventListener('change', function () { q.honorable = honSel.value; });
+      qbox.appendChild(fieldRow('Honorable side', honSel));
+
+      qbox.appendChild(textField('Reflection (after the shortcut press)', q.reflection, function (v) { q.reflection = v; }, 'Herald reflection line', true));
       qbox.appendChild(textField('Older-kids nudge', q.olderNudge, function (v) { q.olderNudge = v; }, 'Shown on the 9–12 path', true));
       qbox.appendChild(textField('Teaches', q.teaches, function (v) { q.teaches = v; }, 'What this question teaches', false));
 
@@ -8390,15 +9033,16 @@ html, body { overscroll-behavior-y: none; }
       });
       qbox.appendChild(fieldRow('Reflection port', rpIn));
 
-      /* leftPort (v5): optional per-question audio fired automatically on LEFT. */
+      /* leftPort (v5): optional per-question audio fired automatically on the
+         HONORABLE press (field name survives from the pre-swap era). */
       var lpIn = h('input', { type: 'number', className: 'sl-input sl-q-port sl-q-leftport', min: '1', max: '32' });
       lpIn.value = String(typeof q.leftPort === 'number' ? q.leftPort : '');
-      lpIn.setAttribute('placeholder', 'optional — LEFT audio');
+      lpIn.setAttribute('placeholder', 'optional — honorable-press audio');
       lpIn.addEventListener('input', function () {
         var n = parseInt(lpIn.value, 10);
         if (!isNaN(n)) q.leftPort = n; else delete q.leftPort;
       });
-      qbox.appendChild(fieldRow('LEFT audio port', lpIn));
+      qbox.appendChild(fieldRow('Honorable audio port', lpIn));
 
       if (!q.slots || typeof q.slots !== 'object') q.slots = {};
       var p58 = h('input', { type: 'number', className: 'sl-input sl-q-port', min: '1', max: '32' });
@@ -8580,6 +9224,9 @@ html, body { overscroll-behavior-y: none; }
       if (typeof q.text === 'string') nq.text = q.text;
       if (typeof q.left === 'string') nq.left = q.left;
       if (typeof q.right === 'string') nq.right = q.right;
+      /* Per-question polarity (2026-07-16): which side is honorable. Only
+         emitted when authored, so pre-swap exports round-trip unchanged. */
+      if (q.honorable === 'left' || q.honorable === 'right') nq.honorable = q.honorable;
       if (typeof q.reflection === 'string') nq.reflection = q.reflection;
       if (typeof q.olderNudge === 'string') nq.olderNudge = q.olderNudge;
       if (typeof q.teaches === 'string') nq.teaches = q.teaches;
@@ -8654,7 +9301,8 @@ html, body { overscroll-behavior-y: none; }
     }
     if (when.source === 'votes') {
       var qOk = (typeof when.q === 'number') || when.q === 'last' || when.q === 'all' || when.q === 'any';
-      if (!qOk || (when.is !== 'left' && when.is !== 'right')) return null;
+      if (!qOk || (when.is !== 'left' && when.is !== 'right' &&
+        when.is !== 'honorable' && when.is !== 'shortcut')) return null;
       return { source: 'votes', q: when.q, is: when.is };
     }
     if (when.source === 'seals') {
@@ -8691,6 +9339,9 @@ html, body { overscroll-behavior-y: none; }
 
   window.StorylineEngine = {
     mountRunner: function (containerEl) {
+      /* Build 3: make sure the active storyline belongs to the active game
+         before this mount renders anything. */
+      syncActiveGameStoryline();
       runnerEl = containerEl || null;
       /* Auto-advance countdowns are intentionally NOT persisted — a reload/remount
          must never resume one. Clear any lingering chain on (re)mount. */
@@ -8705,9 +9356,17 @@ html, body { overscroll-behavior-y: none; }
       renderRunner();
     },
     mountEditor: function (containerEl) {
+      /* Build 3: same sync as mountRunner — the editor must open on the
+         active game's storyline, not whatever was last active. */
+      syncActiveGameStoryline();
       editorEl = containerEl || null;
       renderEditor();
     },
+    /* Build 3: sync the active storyline to window.FDGames.activeId() on
+       demand. Task 4's game picker calls this right after it persists a new
+       ACTIVE_GAME and reloads — exposed separately from mount so it can also
+       be driven headlessly (smoke tests, future callers) without a DOM. */
+    syncActiveGame: syncActiveGameStoryline,
     /* v4.1: compact per-room storyline panel (timeline + next cue) inside a
        room tab. Part C hands us a container; we own everything inside it and
        re-render it on every runner state change. */
@@ -8719,6 +9378,11 @@ html, body { overscroll-behavior-y: none; }
       if (sl && !fullRunState) syncRunContext(sl);
       try { renderRoomPanel(roomId); } catch (e) { /* never break the room tab */ }
     },
+    /* Read-only pure helper, exposed so the class assignment it drives
+       (see renderQuestionPanelV2) is directly testable from a headless
+       harness without a DOM: 'left'|'right' + a question def -> 'hon' |
+       'short' | null. Not otherwise consumed outside Part B. */
+    voteMeaningClass: voteMeaningClass,
     /* Read-only helper: a copy of the active storyline (or null). */
     getActive: function () {
       try {
@@ -8764,6 +9428,515 @@ html, body { overscroll-behavior-y: none; }
 </script>
 
 <script>
+/* ========================== PART F — STAFF GUIDE ======================== */
+/* ============================================================================
+   PART F: STAFF GUIDE (the first tab)
+   ----------------------------------------------------------------------------
+   The manual a worker reads on the iPad to open, run, reset and close the
+   rooms. Written for someone who has never seen the dashboard.
+
+   What comes from where:
+     - Reset steps, troubleshooting rows, hint clips, the five questions and
+       the voice lines are READ FROM FD_CONFIG / FD_BUILTIN_STORYLINES (Part D),
+       so there is one copy of each. Change them there.
+     - The run steps, checklists and wording below are written here.
+     - Anything only the venue knows (emergency door release, phone numbers,
+       keypad code) is typed into the Venue details page on the iPad and lives
+       in localStorage. It is deliberately NOT in this file: the compiled HTML
+       is published to a public repo.
+
+   localStorage owned here: fd_guide_info_v1, fd_guide_checks_v1
+   (both start with fd_, so Settings > Export all settings carries them).
+
+   Printing: open the page with #print-guide on the end of the address to get
+   every guide page at once. See tools/print-guide.sh.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var INFO_KEY = 'fd_guide_info_v1';
+  var CHECKS_KEY = 'fd_guide_checks_v1';
+  /* Shown at the top of the guide. Empty it once staff have walked the rooms
+     with the guide and it matched. */
+  var DRAFT_NOTE = 'Draft 1, December 23, 2026. Not yet walked through in the rooms.';
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function load(key) {
+    try {
+      var o = JSON.parse(localStorage.getItem(key) || '{}');
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (err) { return {}; }
+  }
+  function save(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); return true; } catch (err) { return false; }
+  }
+  function kingdomRoom(id) {
+    var rooms = (window.FD_CONFIG && window.FD_CONFIG.ROOMS) || [];
+    for (var i = 0; i < rooms.length; i++) if (rooms[i].id === id) return rooms[i];
+    return {};
+  }
+  function kingsQuestions() {
+    var out = [];
+    (window.FD_BUILTIN_STORYLINES || []).forEach(function (s) {
+      if (s.id !== 'kingdom-game') return;
+      (s.tracks || []).forEach(function (t) {
+        (t.steps || []).forEach(function (st) {
+          if (st.questionBlock && st.questionBlock.questions) out = st.questionBlock.questions;
+        });
+      });
+    });
+    return out;
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Venue details: blank until someone who knows the building fills them
+   * ---------------------------------------------------------------- */
+  var INFO_FIELDS = [
+    { key: 'doors', must: true, label: 'How to open every locked door right now', hint: 'The release button, breaker or key, and where it is. Test it before writing it here.' },
+    { key: 'exit', must: true, label: 'Way out and meeting spot', hint: 'Which exit, and where the group stands to be counted.' },
+    { key: 'firstaid', must: true, label: 'First aid kit and fire extinguisher', hint: 'Where each one is.' },
+    { key: 'call', must: true, label: 'Who to call first', hint: 'Name and phone number.' },
+    { key: 'call2', label: 'Who to call second', hint: 'Name and phone number.' },
+    { key: 'laptop', label: 'Where the Game Master laptop is', hint: 'It has to be on for this app to work.' },
+    { key: 'wifi', label: 'Wi-Fi name the iPad must be on', hint: 'The name only, not the password.' },
+    { key: 'camera', label: 'Where to watch the camera feed', hint: 'Screen or app, and how to turn it on.' },
+    { key: 'keypad', label: 'Room 2 keypad code', hint: 'Must match what the chest shows.' },
+    { key: 'jars', label: 'Room 2 jar arrows, heaviest to lightest', hint: 'The door lock answer, for example: up, left, left, down.' }
+  ];
+  var infoViews = [];   /* re-render hooks */
+
+  function missingMust() {
+    var info = load(INFO_KEY);
+    return INFO_FIELDS.filter(function (f) { return f.must && !info[f.key]; });
+  }
+  function refreshInfo() { infoViews.forEach(function (fn) { fn(); }); }
+
+  function infoLine(key) {
+    var f = INFO_FIELDS.filter(function (x) { return x.key === key; })[0];
+    var row = el('div', 'fg-info');
+    function draw() {
+      var v = load(INFO_KEY)[key];
+      row.innerHTML = '';
+      row.classList.toggle('fg-info-missing', !v);
+      row.appendChild(el('span', 'fg-info-label', f.label));
+      row.appendChild(el('span', 'fg-info-value', v || 'Not filled in yet. Ask the person in charge.'));
+    }
+    infoViews.push(draw);
+    draw();
+    return row;
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Building blocks
+   * ---------------------------------------------------------------- */
+  function para(text, cls) { return el('p', cls || null, text); }
+  function bullets(items) {
+    var u = el('ul', 'fg-list');
+    items.forEach(function (t) { u.appendChild(el('li', null, t)); });
+    return u;
+  }
+  function goBtn(text, tab, opts) {
+    var b = el('button', 'fd-btn fg-go', text);
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      if (!window.FDShell) return;
+      window.FDShell.selectTab(tab);
+      if (opts && opts.open) {
+        var d = document.querySelector('#fd-tab-' + tab + ' ' + opts.open);
+        if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); }
+      }
+    });
+    return b;
+  }
+
+  /* Tickable list. Ticks survive a reload and clear with the button. */
+  function checklist(id, items, clearText) {
+    var wrap = el('div', 'fg-checks');
+    var pill = el('span', 'fd-progress-pill', '');
+    var boxes = [];
+    function count() {
+      pill.textContent = boxes.filter(function (b) { return b.checked; }).length + '/' + items.length;
+    }
+    function store() {
+      var all = load(CHECKS_KEY);
+      all[id] = boxes.map(function (b) { return b.checked; });
+      save(CHECKS_KEY, all);
+      count();
+    }
+    var saved = load(CHECKS_KEY)[id];
+    if (!Array.isArray(saved) || saved.length !== items.length) saved = [];
+    wrap.appendChild(pill);
+    items.forEach(function (t, i) {
+      var row = el('label', 'fd-checklist-row');
+      var cb = el('input');
+      cb.type = 'checkbox';
+      cb.checked = !!saved[i];
+      cb.addEventListener('change', store);
+      boxes.push(cb);
+      row.appendChild(cb);
+      row.appendChild(el('span', 'fd-checklist-text', t));
+      wrap.appendChild(row);
+    });
+    var clear = el('button', 'fd-btn fd-btn-small', clearText || 'Clear ticks');
+    clear.type = 'button';
+    clear.addEventListener('click', function () {
+      boxes.forEach(function (b) { b.checked = false; });
+      store();
+    });
+    wrap.appendChild(clear);
+    count();
+    return wrap;
+  }
+
+  /* Numbered run steps: what you see, then what you press. */
+  function steps(rows) {
+    var ol = el('ol', 'fg-steps');
+    rows.forEach(function (r) {
+      var li = el('li');
+      li.appendChild(el('div', 'fg-step-see', r[0]));
+      if (r[1]) {
+        var p = el('div', 'fg-step-press');
+        p.appendChild(el('span', 'fg-press', r[1]));
+        if (r[2]) p.appendChild(el('span', null, ' ' + r[2]));
+        li.appendChild(p);
+      } else if (r[2]) {
+        li.appendChild(el('div', 'fg-step-press', r[2]));
+      }
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+  function hintsFor(roomId) {
+    var room = kingdomRoom(roomId);
+    var box = el('div', 'fg-box');
+    box.appendChild(el('h4', null, 'If they are stuck, play a hint'));
+    var ul = el('ul', 'fg-list');
+    (room.nudges || []).forEach(function (n) {
+      var at = (room.timerMarkers || []).filter(function (m) { return m.nudgeCueId === n.cueId; })[0];
+      var li = el('li');
+      li.appendChild(el('strong', null, n.label));
+      li.appendChild(document.createTextNode((at ? ', around minute ' + at.atMin : '') + '. It says: “' + n.transcript + '”'));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Pages
+   * ---------------------------------------------------------------- */
+  var PAGES = [
+    { id: 'start', label: 'Start here', build: function (p) {
+      p.appendChild(para('You run three rooms from outside, with this iPad and the camera feed. Kids ages 5 to 12 play as squires who want to become the king’s knights. A recorded voice, the Herald, tells them what to do. Up to 12 kids play, usually in three crews of four.'));
+      p.appendChild(el('h4', null, 'The whole job'));
+      var ol = el('ol', 'fg-list');
+      ['Open up: do the opening checklist.',
+        'Run the group through Room 1, Room 2, then Room 3. Watch the camera and press the button that matches what just happened.',
+        'Reset each room before the next crew walks in.',
+        'Close down.'].forEach(function (t) { ol.appendChild(el('li', null, t)); });
+      p.appendChild(ol);
+      p.appendChild(el('h4', null, 'Rules that never change'));
+      p.appendChild(bullets([
+        'Never leave the iPad or the camera while kids are in a room.',
+        'A scared or hurt child comes first. Open the door, stop the game, sort it out later.',
+        'Never skip a reset. A half-reset Room 1 can open its door before the kids earn the key.',
+        'If a prop does not react, press its button here. The game keeps going and the kids never know.',
+        'Leave the Setup tabs alone unless the person in charge asks you to open them.'
+      ]));
+      p.appendChild(el('h4', null, 'What the top of the screen tells you'));
+      p.appendChild(bullets([
+        'Orange PRACTICE MODE bar: nothing you press reaches the rooms. Fine for training, wrong for a real group.',
+        'ARMED: the room is reset and waiting. IN PROGRESS: a group is playing. WIN: the room is finished.',
+        'Red OFFLINE: the iPad cannot reach that room. Go to Fix a problem.'
+      ]));
+    } },
+
+    { id: 'open', label: 'Open up', build: function (p) {
+      p.appendChild(para('Do this before the first group arrives. Leave enough time to fix something.'));
+      p.appendChild(checklist('open', [
+        'iPad is charged or plugged in, and on the venue Wi-Fi.',
+        'Game Master laptop is on and logged in. The app starts by itself.',
+        'Room controllers, speakers and door locks have power.',
+        'This app is open and there is no orange PRACTICE MODE bar.',
+        'No room says OFFLINE at the top.',
+        'Camera feed shows all three rooms.',
+        'Emergency door release tested: every locked door opens. If one does not, do not run a group.',
+        'Exits and walkways are clear.',
+        'All three rooms are fully reset (see Reset).',
+        'Sound check: play one hint in each room and hear it inside the room.',
+        'On each room tab, press RE-ARM ALL. Each room now says ARMED.'
+      ], 'New day: clear ticks'));
+      p.appendChild(infoLine('laptop'));
+      p.appendChild(infoLine('wifi'));
+      p.appendChild(infoLine('camera'));
+    } },
+
+    { id: 'welcome', label: 'Welcome', build: function (p) {
+      p.appendChild(para('Do this outside Room 1 with each crew. It takes a minute and it stops kids from rushing the torches.'));
+      p.appendChild(steps([
+        ['Count the kids and learn the ages. Ages 5 to 7 get the easier setup in Room 2.'],
+        ['Tell them the safety rules.', null, 'Walk, do not climb, do not pull on wires or doors. If anyone wants out, wave at the camera and I will open the door.'],
+        ['Line them up and lead the Herald’s Oath. They repeat each line.', null, '“I will search before I strike.” “I will finish the seal before I touch the fire.” “I will help my fellow knights.”'],
+        ['Say: “Hands behind your backs, brave squires. A true knight waits for the king’s word.”', null, 'Hands behind backs means they are ready.'],
+        ['Let them in, close the door, and go to your screen.']
+      ]));
+    } },
+
+    { id: 'room1', label: 'Room 1', build: function (p) {
+      p.appendChild(para('The Dungeon. About 10 minutes. The kids fix a broken seal, find the right torch, and take the key.'));
+      p.appendChild(goBtn('Open the Room 1 buttons', 'room1'));
+      p.appendChild(steps([
+        ['The crew is in and the door is closed.', 'START ROOM', 'The Herald welcomes them.'],
+        ['They search for the six seal pieces and set them on the stand. The seal turns from red to gold.', 'Seal Complete', 'only if the Herald stays silent.'],
+        ['They touch the torches until one lights. It is the right-hand torch when you face the small door.', 'Torch Solve', 'only if the right torch does nothing.'],
+        ['The key drops. They use it on the door.', 'Key / Exit', 'only if the Herald stays silent.'],
+        ['Everyone has left. Send them to Room 2, then reset this room.']
+      ]));
+      p.appendChild(para('The props set off their own voice lines when they work. Wait a few seconds before you press, or the line plays twice.', 'fg-note'));
+      p.appendChild(hintsFor('room1'));
+    } },
+
+    { id: 'room2', label: 'Room 2', build: function (p) {
+      p.appendChild(para('The King’s Treasury. About 10 minutes. Two words and two locks.'));
+      p.appendChild(goBtn('Open the Room 2 buttons', 'room2'));
+      p.appendChild(steps([
+        ['The crew is in and the door is closed.', 'START ROOM', 'The Herald tells the story of the shepherd king.'],
+        ['They turn the rings on the cryptex to spell DAVID. It opens and the coins are inside.', 'Cryptex Solve (DAVID)', 'The cryptex has no electronics, so watch for it to open.'],
+        ['They put the coins in the chest to spell HONOR. The number code appears.', 'Chest Solve (HONOR)', 'only if the Herald stays silent.'],
+        ['They type the code into the keypad. Four jars are released.', 'Keypad — Jars Released', 'only if the Herald stays silent.'],
+        ['They line up the jars from heaviest to lightest and follow the arrows on the door lock.', 'Jars / Exit', 'when the door lock opens.'],
+        ['Everyone has left. Send them to Room 3, then reset this room.']
+      ]));
+      p.appendChild(infoLine('keypad'));
+      p.appendChild(infoLine('jars'));
+      var box = el('div', 'fg-box');
+      box.appendChild(el('h4', null, 'Ages 5 to 7'));
+      box.appendChild(bullets(['Skip the cryptex. Put the coins in the open before they come in and tell them the word is HONOR.', 'Turn the jars so the arrows already face the right way.']));
+      p.appendChild(box);
+      p.appendChild(hintsFor('room2'));
+    } },
+
+    { id: 'room3', label: 'Room 3', build: function (p) {
+      p.appendChild(para('The Hall of Trials. All the crews finish together here. You press almost every button in this room.'));
+      p.appendChild(goBtn('Open the Room 3 buttons', 'room3'));
+      p.appendChild(steps([
+        ['Crews arrive one at a time.', null, 'Keep early crews busy with Break the Ice, Penny Drop or the rope untangle. Count kids on the Headcount card. No puzzle starts until everyone is in.'],
+        ['Everyone is in.', 'START ROOM', 'The Herald welcomes the knights and sends four of them to the marble maze.'],
+        ['The marble reaches the end of the maze.', 'Maze Win', 'The Herald sends them to the four boxes behind the vines.'],
+        ['They share six black-light lanterns to find a symbol each, then take the matching marble: crown is blue, sword is red, star is white.', null, 'Remind them to pass the lantern on once they find theirs.'],
+        ['Every kid is holding a marble.', 'UV Hunt Win', 'The Herald tells them to drop the marbles together.'],
+        ['They drop all the marbles in the bowl.', 'Scale — Tribute Paid', 'only if the Herald stays silent.'],
+        ['They gather in front of the throne.', 'Curtain Rise — Instructions Pt 1', 'Let it finish.'],
+        ['They are listening.', 'How to Vote — Instructions Pt 2', 'Let it finish, then go to The five questions.'],
+        ['The fifth question is done.', 'Closing / Final Win — Door', 'If the door does not open by itself, open it by hand.'],
+        ['Knight the squires, take the photo, walk them out, then reset this room.']
+      ]));
+      p.appendChild(hintsFor('room3'));
+    } },
+
+    { id: 'questions', label: 'The five questions', build: function (p) {
+      p.appendChild(para('Read each question out loud. The group talks, agrees, and presses LEFT or RIGHT together. Every answer earns a seal, so there is no wrong press and the game cannot get stuck. If they pick the shortcut, read the Herald’s line and move on.'));
+      p.appendChild(para('The honorable answer is on the LEFT for questions 1, 2 and 5, and on the RIGHT for questions 3 and 4. That is on purpose.', 'fg-note'));
+      kingsQuestions().forEach(function (q) {
+        var c = el('div', 'fg-q');
+        c.appendChild(el('h4', null, q.label.replace(' — ', ': ')));
+        c.appendChild(para(q.text, 'fg-read'));
+        ['left', 'right'].forEach(function (side) {
+          var good = (q.honorable || 'left') === side;
+          var r = el('div', 'fg-ans' + (good ? ' fg-ans-good' : ''));
+          r.appendChild(el('strong', null, side.toUpperCase()));
+          r.appendChild(el('span', null, q[side]));
+          r.appendChild(el('em', null, good ? 'honorable' : 'shortcut'));
+          c.appendChild(r);
+        });
+        c.appendChild(para('If they pick the shortcut, read: “' + q.reflection + '”'));
+        c.appendChild(para('Ages 10 to 12, make it harder: “' + q.olderNudge + '”', 'fd-muted'));
+        p.appendChild(c);
+      });
+    } },
+
+    { id: 'reset', label: 'Reset', build: function (p) {
+      p.appendChild(para('Reset a room as soon as it is empty. Tick the steps on the room’s own tab, then press RE-ARM ALL there. The room is ready when it says ARMED.'));
+      ['room1', 'room2', 'room3'].forEach(function (id) {
+        var room = kingdomRoom(id);
+        var box = el('div', 'fg-box');
+        box.appendChild(el('h4', null, room.name || id));
+        var ol = el('ol', 'fg-list');
+        (room.resetChecklist || []).forEach(function (r) {
+          ol.appendChild(el('li', r.warn ? 'fg-warn' : null, r.text));
+        });
+        box.appendChild(ol);
+        box.appendChild(goBtn('Tick these off on the ' + (id.replace('room', 'Room ')) + ' tab', id, { open: '.fd-checklist-card' }));
+        p.appendChild(box);
+      });
+    } },
+
+    { id: 'fix', label: 'Fix a problem', build: function (p) {
+      function table(title, rows) {
+        p.appendChild(el('h4', null, title));
+        var t = el('div', 'fd-troubleshoot-table');
+        rows.forEach(function (r) {
+          var row = el('div', 'fd-troubleshoot-row');
+          row.appendChild(el('span', 'fd-troubleshoot-symptom', r[0]));
+          row.appendChild(el('span', 'fd-troubleshoot-fix', r[1]));
+          t.appendChild(row);
+        });
+        p.appendChild(t);
+      }
+      table('The iPad or the app', [
+        ['The app will not open or says it cannot connect', 'Check the iPad is on the venue Wi-Fi. Then restart the laptop and wait two minutes. The app comes back by itself. Use the printed guide in the meantime.'],
+        ['Orange PRACTICE MODE bar during a real group', 'Tap the bar, untick Mock mode, press Save settings. The bar goes away.'],
+        ['One room says OFFLINE', 'Check that room’s controller has power. Press Test connection on the room tab. If it stays offline, do not send a crew in, and call for help.'],
+        ['All rooms say OFFLINE', 'The laptop is off the venue Wi-Fi, or the Wi-Fi is down. Restart the laptop.'],
+        ['You press a button and hear nothing', 'Check the speaker has power and volume. Press the button once more. If it is still silent, read the line out loud at the door.']
+      ]);
+      ['room1', 'room2', 'room3'].forEach(function (id) {
+        table(kingdomRoom(id).name || id, (kingdomRoom(id).troubleshooting || []).map(function (r) { return [r.symptom, r.fix]; }));
+      });
+      p.appendChild(el('h4', null, 'Still stuck'));
+      p.appendChild(infoLine('call'));
+      p.appendChild(infoLine('call2'));
+    } },
+
+    { id: 'close', label: 'Close down', build: function (p) {
+      p.appendChild(checklist('close', [
+        'Every room checked and empty.',
+        'All three rooms reset and ARMED, so tomorrow starts clean.',
+        'Count the props: 6 seal pieces, the key, the coins, 4 jars, 12 marbles, 6 lanterns.',
+        'Lanterns and iPad on their chargers.',
+        'Projectors and speakers off.',
+        'Anything broken or missing reported to the person in charge.',
+        'Doors locked.'
+      ], 'Clear ticks'));
+      p.appendChild(infoLine('call'));
+    } },
+
+    { id: 'practice', label: 'Practice', build: function (p) {
+      p.appendChild(para('You can learn the whole game without the rooms. In practice mode every button works on screen and nothing plays for real.'));
+      p.appendChild(steps([
+        ['Tap Setup, then Settings. Tick Mock mode and press Save settings. The orange bar appears.'],
+        ['Have someone play the kids. Follow Welcome, Room 1, Room 2 and Room 3 in this guide, pressing the real buttons.'],
+        ['Do a full reset of one real room with the checklist while someone times you.'],
+        ['Turn Mock mode off again and check the orange bar is gone.']
+      ]));
+      p.appendChild(el('h4', null, 'You are ready to run a group when you can'));
+      p.appendChild(checklist('ready', [
+        'Open every locked door without the game.',
+        'Run all three rooms in practice mode without help.',
+        'Reset each room fully from the checklist.',
+        'Play a hint in each room.',
+        'Say what to do when a room goes OFFLINE.',
+        'Run one real group with a trained person next to you.'
+      ], 'Next person: clear ticks'));
+    } },
+
+    { id: 'emergency', label: 'Emergency', red: true, build: function (p) {
+      p.appendChild(steps([
+        ['Open the doors.'],
+        ['Go in and walk everyone out. Leave the props.'],
+        ['Count the kids at the meeting spot.'],
+        ['Call 911 if anyone is hurt or there is smoke or fire. Then call the person in charge.'],
+        ['Do not restart the game until the person in charge says so.']
+      ]));
+      ['doors', 'exit', 'firstaid', 'call', 'call2'].forEach(function (k) { p.appendChild(infoLine(k)); });
+    } },
+
+    { id: 'details', label: 'Venue details', build: function (p) {
+      p.appendChild(para('For the person in charge. Fill these in once on this iPad and they show up across the guide. They stay on this iPad and are included in Settings, Export all settings.'));
+      var inputs = {};
+      INFO_FIELDS.forEach(function (f) {
+        var lab = el('label', 'fg-field');
+        lab.appendChild(el('span', 'fg-info-label', f.label + (f.must ? ' (required)' : '')));
+        var t = el('textarea');
+        t.rows = 2;
+        t.placeholder = f.hint;
+        t.value = load(INFO_KEY)[f.key] || '';
+        inputs[f.key] = t;
+        lab.appendChild(t);
+        p.appendChild(lab);
+      });
+      var msg = el('span', 'fd-ctl-status', '');
+      var b = el('button', 'fd-btn fd-btn-ok', 'Save venue details');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        var info = {};
+        Object.keys(inputs).forEach(function (k) {
+          var v = inputs[k].value.trim();
+          if (v) info[k] = v;
+        });
+        var ok = save(INFO_KEY, info);
+        msg.textContent = ok ? 'Saved ✓' : 'Could not save on this iPad';
+        msg.className = 'fd-ctl-status ' + (ok ? 'fd-ok' : 'fd-fail');
+        refreshInfo();
+      });
+      p.appendChild(b);
+      p.appendChild(msg);
+    } }
+  ];
+
+  function mount(panel) {
+    panel.innerHTML = '';
+    infoViews = [];
+    var root = el('div', 'fg-root');
+    var nav = el('nav', 'fg-nav');
+    var body = el('div', 'fg-body');
+    var btns = {}, pages = {};
+
+    function show(id) {
+      Object.keys(pages).forEach(function (k) {
+        pages[k].classList.toggle('fg-on', k === id);
+        btns[k].classList.toggle('fg-nav-on', k === id);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    var alertBox = el('button', 'fg-alert');
+    alertBox.type = 'button';
+    alertBox.addEventListener('click', function () { show('details'); });
+    infoViews.push(function () {
+      var m = missingMust();
+      alertBox.classList.toggle('fd-hidden', !m.length);
+      alertBox.textContent = 'Do not run a real group yet. Safety details still missing: ' +
+        m.map(function (f) { return f.label.toLowerCase(); }).join('; ') + '. Tap to fill them in.';
+    });
+    body.appendChild(alertBox);
+
+    /* On paper the Emergency page goes on top. */
+    var printing = location.hash === '#print-guide';
+    var order = !printing ? PAGES : PAGES.filter(function (p) { return p.red; }).concat(PAGES.filter(function (p) { return !p.red; }));
+    order.forEach(function (pg) {
+      var b = el('button', 'fg-nav-btn' + (pg.red ? ' fg-nav-red' : ''), pg.label);
+      b.type = 'button';
+      b.addEventListener('click', function () { show(pg.id); });
+      btns[pg.id] = b;
+      nav.appendChild(b);
+      var sec = el('section', 'fg-page');
+      sec.appendChild(el('h2', 'fd-room-title', pg.label));
+      if (pg.id === 'start' && DRAFT_NOTE) sec.appendChild(para(DRAFT_NOTE, 'fg-draft'));
+      try { pg.build(sec); } catch (err) {
+        sec.appendChild(para('This page could not load. Use the printed guide.'));
+      }
+      pages[pg.id] = sec;
+      body.appendChild(sec);
+    });
+    root.appendChild(nav);
+    root.appendChild(body);
+    panel.appendChild(root);
+    refreshInfo();
+    show('start');
+    if (location.hash === '#print-guide') document.documentElement.classList.add('fg-print');
+  }
+
+  window.FDGuide = { mount: mount };
+})();
+</script>
+
+<script>
 /* ========================== PART C — UI SHELL ============================ */
 /* ============================================================================
    PART C — UI SHELL (Facilitator Dashboard)
@@ -8773,6 +9946,8 @@ html, body { overscroll-behavior-y: none; }
    (Part D), window.AudioTools (Part E). Everything renders from FD_CONFIG —
    no hardcoded room data.
    localStorage owned here: fd_soundboard_labels_v1, fd_timers_v1, fd_checklists_v1
+   The full-settings backup/restore (Settings tab) additionally reads and
+   rewrites EVERY fd_* key, including the ones owned by Parts A and B.
    ========================================================================== */
 (function () {
   'use strict';
@@ -8850,6 +10025,31 @@ html, body { overscroll-behavior-y: none; }
   function cfg() {
     return window.FD_CONFIG || { MOCK_MODE: false, DEFAULTS: {}, ROOMS: [], SOUNDBOARD: [] };
   }
+
+  /* Build 3 — per-game content accessors. Same defensive style as
+     getSettings() below: if window.FDGames is missing or throws (partial
+     build, load-order accident), fall through to cfg()'s top-level
+     ROOMS/SOUNDBOARD so these never crash. FDGames itself already returns
+     cfg().ROOMS/cfg().SOUNDBOARD by reference for game1 (Task 1), so this
+     fallback is only ever exercised when FDGames isn't there at all. */
+  function gameRooms() {
+    if (window.FDGames && typeof window.FDGames.rooms === 'function') {
+      try {
+        var r = window.FDGames.rooms();
+        if (Array.isArray(r)) return r;
+      } catch (err) { /* fall through to cfg() */ }
+    }
+    return cfg().ROOMS || [];
+  }
+  function gameSoundboard() {
+    if (window.FDGames && typeof window.FDGames.soundboard === 'function') {
+      try {
+        var s = window.FDGames.soundboard();
+        if (Array.isArray(s)) return s;
+      } catch (err) { /* fall through to cfg() */ }
+    }
+    return cfg().SOUNDBOARD || [];
+  }
   function getSettings() {
     if (window.FDSettings && typeof window.FDSettings.get === 'function') {
       try {
@@ -8899,8 +10099,11 @@ html, body { overscroll-behavior-y: none; }
   }
 
   /* Two-tap confirm guard: first tap arms (warning color + "Tap again to
-     confirm"), auto-reverts after 3 s; second tap within the window fires. */
-  function armConfirm(btn, action) {
+     confirm"), auto-reverts after 3 s; second tap within the window fires.
+     armedLabel optionally overrides the armed-state text (default: "Tap
+     again to confirm") — used by the game picker to surface a stakes-
+     specific warning; every other caller keeps the default. */
+  function armConfirm(btn, action, armedLabel) {
     var armed = false, timer = null, orig = null;
     btn.addEventListener('click', function () {
       if (armed) {
@@ -8913,7 +10116,7 @@ html, body { overscroll-behavior-y: none; }
         armed = true;
         orig = btn.textContent;
         btn.classList.add('fd-confirming');
-        btn.textContent = 'Tap again to confirm';
+        btn.textContent = armedLabel || 'Tap again to confirm';
         timer = setTimeout(function () {
           armed = false;
           btn.classList.remove('fd-confirming');
@@ -8985,21 +10188,114 @@ html, body { overscroll-behavior-y: none; }
   var pollInFlight = false;
 
   /* ------------------------------------------------------------------ *
+   * Game picker (Build 3) — always shows the active game's name next to
+   * the MOCK pill. With only one game registered it is pill-only (no
+   * switch control to get wrong). With more than one, a <select> +
+   * two-tap "Switch game" button (same armConfirm guard as every other
+   * irreversible action, e.g. RE-ARM ALL) lets the facilitator change
+   * which game the dashboard fires content for. A bare select that
+   * switched on "change" with no confirm would be one accidental tap
+   * from derailing a live show, so it goes through the guard instead.
+   * ------------------------------------------------------------------ */
+  /* sessionStorage only — deliberately not fd_* so the settings backup
+     envelope never carries it (same convention as RESTORE_NOTE_KEY below).
+     Written just before the switch-confirm reload, replayed into the
+     activity log at boot — the log itself is in-memory and would lose a
+     line logged directly before location.reload(). */
+  var GAME_SWITCH_NOTE_KEY = 'fd-game-switch-note';
+
+  function gamesListSafe() {
+    if (window.FDGames && typeof window.FDGames.list === 'function') {
+      try {
+        var l = window.FDGames.list();
+        if (Array.isArray(l) && l.length) return l;
+      } catch (err) { /* fall through to the single-game fallback */ }
+    }
+    return [{ id: 'game1', name: 'The Kingdom Game' }];
+  }
+  function activeGameSafe() {
+    if (window.FDGames && typeof window.FDGames.active === 'function') {
+      try {
+        var g = window.FDGames.active();
+        if (g) return g;
+      } catch (err) { /* fall through */ }
+    }
+    return gamesListSafe()[0];
+  }
+
+  function buildGamePicker() {
+    var wrap = el('div', 'fd-game-picker');
+    var active = activeGameSafe();
+    var pill = el('span', 'fd-game-pill', 'GAME: ' + ((active && active.name) || 'The Kingdom Game'));
+    wrap.appendChild(pill);
+
+    var list = gamesListSafe();
+    if (list.length <= 1) return wrap;   /* single game — pill only, no switch control */
+
+    var activeId = (active && active.id) || (list[0] && list[0].id);
+    var sel = el('select', 'fd-game-select');
+    sel.setAttribute('aria-label', 'Active game');
+    list.forEach(function (g) {
+      var opt = document.createElement('option');
+      opt.value = g.id;
+      opt.textContent = g.name || g.id;
+      if (g.id === activeId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    wrap.appendChild(sel);
+
+    var applyBtn = el('button', 'fd-btn fd-btn-mini fd-btn-guard fd-game-apply', 'Switch game');
+    applyBtn.type = 'button';
+    armConfirm(applyBtn, function () {
+      var id = sel.value;
+      var toGame = null;
+      for (var gi = 0; gi < list.length; gi++) {
+        if (list[gi] && list[gi].id === id) { toGame = list[gi]; break; }
+      }
+      var fromName = (active && active.name) || activeId;
+      var toName = (toGame && toGame.name) || id;
+      if (window.FDSettings && typeof window.FDSettings.set === 'function') {
+        try { window.FDSettings.set({ ACTIVE_GAME: id }); } catch (err) { /* ignore */ }
+      }
+      try {
+        if (window.StorylineEngine && typeof window.StorylineEngine.syncActiveGame === 'function') {
+          window.StorylineEngine.syncActiveGame();
+        }
+      } catch (err) { /* ignore */ }
+      /* Build 3 fix: fd_runner_state_v1 is a single slot tied to the active
+         storyline (see part-d-config.js GAMES comment) — switching games
+         resets whichever run was in progress. The activity log is in-memory,
+         so a line logged here would be wiped by the reload two lines down —
+         park the note in sessionStorage instead and replay it into the log
+         at boot (same pattern as RESTORE_NOTE_KEY). */
+      try { sessionStorage.setItem(GAME_SWITCH_NOTE_KEY, fromName + ' → ' + toName); } catch (err) { /* note is best-effort */ }
+      /* The UI is built statically at boot — reload is the re-render.
+         Pending auto-releases already survive reloads by design. */
+      try { window.location.reload(); } catch (err) { /* ignore */ }
+    }, 'Tap again to confirm — switching resets the current run’s progress');
+    wrap.appendChild(applyBtn);
+
+    return wrap;
+  }
+
+  /* ------------------------------------------------------------------ *
    * Header
    * ------------------------------------------------------------------ */
+  /* "Room 1 — The Dungeon" -> "Room 1". Full names stay inside the panels. */
+  function shortRoomName(room) {
+    return String(room.name || room.id).split(' — ')[0];
+  }
+
   function buildHeader() {
     var header = el('header', 'fd-header');
     var top = el('div', 'fd-header-top');
-    top.appendChild(el('h1', 'fd-title', 'Facilitator Dashboard'));
-    mockPill = el('span', 'fd-mock-pill', 'MOCK MODE');
-    top.appendChild(mockPill);
-    header.appendChild(top);
+    top.appendChild(el('h1', 'fd-title', (activeGameSafe() || {}).name || 'Facilitator Dashboard'));
 
     var badges = el('div', 'fd-header-badges');
     (cfg().ROOMS || []).forEach(function (room) {
       var b = el('div', 'fd-badge');
       b.id = 'fd-badge-' + room.id;
-      b.appendChild(el('span', 'fd-badge-name', room.name));
+      b.appendChild(el('span', 'fd-badge-name', shortRoomName(room)));
       var st = el('span', 'fd-badge-state fd-st-unknown', '—');
       var stp = el('span', 'fd-badge-step', '');
       b.appendChild(st);
@@ -9009,7 +10305,15 @@ html, body { overscroll-behavior-y: none; }
       roomRefs[room.id].headState = st;
       roomRefs[room.id].headStep = stp;
     });
-    header.appendChild(badges);
+    top.appendChild(badges);
+    header.appendChild(top);
+
+    /* Practice (mock) mode has to be impossible to miss: every button looks
+       like it works and nothing reaches the rooms. Tapping goes to the switch. */
+    mockPill = el('button', 'fd-mock-pill', 'PRACTICE MODE (mock mode): nothing you press reaches the rooms');
+    mockPill.type = 'button';
+    mockPill.addEventListener('click', function () { selectTab('settings'); });
+    header.appendChild(mockPill);
     updateMockPill();
     return header;
   }
@@ -9024,20 +10328,39 @@ html, body { overscroll-behavior-y: none; }
    * Tabs
    * ------------------------------------------------------------------ */
   function tabDefs() {
-    var t = [{ key: 'storyline', label: 'Storyline' }];
-    (cfg().ROOMS || []).forEach(function (r) {
-      t.push({ key: r.id, label: r.name, room: r });
+    var t = [{ key: 'guide', label: 'Guide' }];
+    /* Build 3: room tabs come from the ACTIVE GAME's rooms, not always the
+       physical venue's — see gameRooms() above. */
+    gameRooms().forEach(function (r) {
+      t.push({ key: r.id, label: shortRoomName(r), room: r });
     });
-    t.push({ key: 'soundboard', label: 'Soundboard' });
+    t.push({ key: 'storyline', label: 'Storyline' });
+    t.push({ key: 'soundboard', label: 'Sounds' });
     t.push({ key: 'cameras', label: 'Cameras' });
-    t.push({ key: 'editor', label: 'Editor' });
-    t.push({ key: 'audio', label: 'Audio' });
-    t.push({ key: 'settings', label: 'Settings' });
-    t.push({ key: 'help', label: 'Help' });
+    /* setup: true tabs sit in a second row behind the Setup button, so staff
+       running a group never land in them by accident. */
+    t.push({ key: 'editor', label: 'Editor', setup: true });
+    t.push({ key: 'audio', label: 'Audio', setup: true });
+    t.push({ key: 'settings', label: 'Settings', setup: true });
+    t.push({ key: 'help', label: 'Help', setup: true });
     return t;
   }
 
+  var LAST_TAB_KEY = 'fdui_last_tab';   /* not fd_*: stays out of settings backups */
+  var setupRow = null, setupBtn = null, setupKeys = {};
+
+  function showSetupRow(on) {
+    if (!setupRow) return;
+    setupRow.classList.toggle('fd-hidden', !on);
+    setupBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+
   function selectTab(key) {
+    if (!panels[key]) return;
+    showSetupRow(!!setupKeys[key]);
+    if (setupBtn) setupBtn.classList.toggle('fd-tab-selected', !!setupKeys[key]);
+    try { localStorage.setItem(LAST_TAB_KEY, key); } catch (err) { /* best effort */ }
+    window.scrollTo(0, 0);
     Object.keys(panels).forEach(function (k) {
       panels[k].classList.toggle('fd-active', k === key);
     });
@@ -9051,15 +10374,28 @@ html, body { overscroll-behavior-y: none; }
   }
 
   function buildTabBar(defs) {
+    var wrap = el('div', 'fd-tabbars');
     var bar = el('nav', 'fd-tabbar');
+    setupRow = el('nav', 'fd-tabbar fd-tabbar-setup fd-hidden');
+    setupKeys = {};
     defs.forEach(function (d) {
       var b = el('button', 'fd-tab-btn', d.label);
       b.type = 'button';
       b.addEventListener('click', function () { selectTab(d.key); });
       tabButtons[d.key] = b;
-      bar.appendChild(b);
+      if (d.setup) setupKeys[d.key] = true;
+      (d.setup ? setupRow : bar).appendChild(b);
     });
-    return bar;
+    setupBtn = el('button', 'fd-tab-btn fd-tab-setup', 'Setup');
+    setupBtn.type = 'button';
+    setupBtn.setAttribute('aria-expanded', 'false');
+    setupBtn.addEventListener('click', function () {
+      showSetupRow(setupRow.classList.contains('fd-hidden'));
+    });
+    bar.appendChild(setupBtn);
+    wrap.appendChild(bar);
+    wrap.appendChild(setupRow);
+    return wrap;
   }
 
   /* ------------------------------------------------------------------ *
@@ -9228,18 +10564,18 @@ html, body { overscroll-behavior-y: none; }
       if (camCard) panel.appendChild(camCard);
     } catch (err) { /* camera problems must never break a room tab */ }
 
-    /* v4.1: compact storyline panel — this room's track, timeline + next cue.
-       Part B owns everything inside the container and keeps it in sync. */
-    if (window.StorylineEngine && typeof window.StorylineEngine.mountRoomPanel === 'function') {
-      var slHost = el('div', 'fd-room-storyline');
-      panel.appendChild(slHost);
-      try { window.StorylineEngine.mountRoomPanel(slHost, room.id); }
-      catch (err) { /* never break a room tab */ }
-    }
-
     /* Guarded per-room controls */
     var controls = el('div', 'fd-room-controls');
     var ctlStatus = el('span', 'fd-ctl-status', '');
+
+    if (room.startPort) {
+      var startRoomBtn = el('button', 'fd-btn fd-btn-ok fd-start-room', 'START ROOM');
+      startRoomBtn.type = 'button';
+      startRoomBtn.addEventListener('click', function () {
+        startRoom(room, startRoomBtn, ctlStatus);
+      });
+      controls.appendChild(startRoomBtn);
+    }
 
     var rearm = el('button', 'fd-btn fd-btn-guard', 'RE-ARM ALL (clears overwrites)');
     rearm.type = 'button';
@@ -9296,9 +10632,54 @@ html, body { overscroll-behavior-y: none; }
     /* --- v2 additions, all optional / config-driven --- */
     buildNudgesRow(room, panel);
     buildTimerCard(room, panel);
+
+    /* v4.1: compact storyline panel — this room's track, timeline + next cue.
+       Part B owns everything inside the container and keeps it in sync.
+       Sits below the big buttons: they are the venue-proven way to run a
+       group until the room test checklists pass. */
+    if (window.StorylineEngine && typeof window.StorylineEngine.mountRoomPanel === 'function') {
+      var slHost = el('div', 'fd-room-storyline');
+      panel.appendChild(slHost);
+      try { window.StorylineEngine.mountRoomPanel(slHost, room.id); }
+      catch (err) { /* never break a room tab */ }
+    }
+
     buildResetChecklist(room, panel);
     buildTroubleshootingCard(room, panel);
     buildHeadcountCard(room, panel);
+  }
+
+  /* START ROOM: machine state -> IN PROGRESS, 600 ms, then the welcome line.
+     Mirrors the storyline entry cues in Part D. If the start command fails the
+     welcome is NOT played, so staff see the failure instead of running a room
+     whose puzzles do not count. */
+  function startRoom(room, btn, statusEl) {
+    var u = api();
+    function done(ok, text) {
+      btn.disabled = false;
+      flash(btn, ok ? 'ok' : 'fail');
+      statusEl.textContent = text;
+      statusEl.className = 'fd-ctl-status ' + (ok ? 'fd-ok' : 'fd-fail');
+      window.fdLog({ source: 'ui', room: room.id, label: 'START ROOM', endpoint: null, ok: ok, detail: text });
+    }
+    if (!u || typeof u.setMachineState !== 'function' || typeof u.triggerInput !== 'function') {
+      done(false, 'API layer unavailable');
+      return;
+    }
+    btn.disabled = true;
+    statusEl.textContent = 'starting…';
+    statusEl.className = 'fd-ctl-status';
+    u.setMachineState(room.id, 1).then(function (res) {
+      if (!res || res.ok === false) throw new Error((res && res.detail) || 'no answer from the room');
+      return new Promise(function (r) { setTimeout(r, 600); });
+    }).then(function () {
+      return u.triggerInput(room.id, room.startPort);
+    }).then(function (res) {
+      if (!res || res.ok === false) throw new Error('started, but the welcome line failed: ' + ((res && res.detail) || 'no answer'));
+      done(true, 'Room started ✓');
+    }).catch(function (err) {
+      done(false, 'Start failed: ' + (err && err.message ? err.message : 'unknown error'));
+    });
   }
 
   function runConnectionTest(roomId, statusEl) {
@@ -9378,7 +10759,7 @@ html, body { overscroll-behavior-y: none; }
     if (!nudges || !nudges.length) return;
 
     var section = el('div', 'fd-card fd-nudges-card');
-    section.appendChild(el('h3', 'fd-card-title', 'Nudges'));
+    section.appendChild(el('h3', 'fd-card-title', 'Hints (nudges)'));
     var row = el('div', 'fd-nudges-row');
 
     nudgeRefs[room.id] = nudgeRefs[room.id] || {};
@@ -9970,7 +11351,9 @@ html, body { overscroll-behavior-y: none; }
     sbGridEl.innerHTML = '';
     sbEditInputs = [];
     var overrides = loadSbLabels();
-    var items = cfg().SOUNDBOARD || [];
+    /* Build 3: soundboard items come from the ACTIVE GAME (may be empty,
+       e.g. the demo game2 registers no soundboard — handled below). */
+    var items = gameSoundboard();
     if (!items.length) {
       sbGridEl.appendChild(el('p', 'fd-muted', 'No soundboard entries configured.'));
       return;
@@ -10000,6 +11383,11 @@ html, body { overscroll-behavior-y: none; }
   function buildSettingsTab(panel) {
     settingsInputs = { ips: {} };
     var form = el('div', 'fd-settings');
+
+    var gameSec = el('fieldset', 'fd-set-section');
+    gameSec.appendChild(el('legend', null, 'Active game'));
+    gameSec.appendChild(buildGamePicker());
+    form.appendChild(gameSec);
 
     /* Room IPs + per-room test connection */
     var ipSec = el('fieldset', 'fd-set-section');
@@ -10221,6 +11609,9 @@ html, body { overscroll-behavior-y: none; }
     actions.appendChild(reset);
     form.appendChild(actions);
 
+    /* Full backup / restore of every fd_* localStorage key. */
+    form.appendChild(buildBackupSection());
+
     panel.appendChild(form);
     populateSettingsForm();
   }
@@ -10293,6 +11684,247 @@ html, body { overscroll-behavior-y: none; }
         settingsInputs.automation[key].checked = a[key] === true;
       });
     }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Full settings backup / restore ("fd-settings-backup" envelope)
+   *
+   * Everything the show needs lives in this device's localStorage under
+   * fd_* keys (controller IPs, soundboard labels, timers, checklists,
+   * storylines, runner + pending-release state). Export serializes every
+   * fd_* key into one versioned JSON file; Import restores that snapshot.
+   * The key list is enumerated live from localStorage — never hardcoded —
+   * so keys added by future builds are covered automatically.
+   *
+   * Import ONLY writes localStorage. It never touches a controller, never
+   * fires a port. Values travel as the raw stored strings so a backup →
+   * restore round trip is byte-faithful regardless of what a key holds.
+   * ------------------------------------------------------------------ */
+  var BACKUP_SCHEMA = 'fd-settings-backup';
+  var BACKUP_VERSION = 1;
+  var BACKUP_PREFIX = 'fd_';
+  var RESTORE_NOTE_KEY = 'fd-restore-note'; /* sessionStorage only — not fd_* so backups never carry it */
+
+  function listBackupKeys() {
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(BACKUP_PREFIX) === 0) keys.push(k);
+      }
+    } catch (err) { /* storage unavailable → nothing to back up */ }
+    keys.sort();
+    return keys;
+  }
+
+  function backupFilename() {
+    var d = new Date();
+    return 'fd-backup-' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '.json';
+  }
+
+  /* Same download mechanism as the storyline Export (Blob + temporary <a>). */
+  function downloadJsonFile(filename, text) {
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 0);
+  }
+
+  function exportAllSettings(statusEl) {
+    var names = listBackupKeys();
+    var keys = {};
+    var count = 0;
+    names.forEach(function (k) {
+      var v = null;
+      try { v = localStorage.getItem(k); } catch (err) { /* skip unreadable */ }
+      if (typeof v === 'string') { keys[k] = v; count++; }
+    });
+    var envelope = {
+      schema: BACKUP_SCHEMA,
+      version: BACKUP_VERSION,
+      exportedAt: new Date().toISOString(),
+      /* TODO(Build 2): populate from the build version stamp once it exists. */
+      build: (typeof window.FD_BUILD_ID === 'string' ? window.FD_BUILD_ID : null),
+      keys: keys
+    };
+    var filename = backupFilename();
+    downloadJsonFile(filename, JSON.stringify(envelope, null, 2));
+    backupStatus(statusEl, true, 'Exported ' + count + ' setting group' + (count === 1 ? '' : 's') + ' → ' + filename);
+    window.fdLog({ source: 'settings', room: null, label: 'Export all settings', endpoint: null, ok: true, detail: count + ' keys → ' + filename });
+  }
+
+  /* Returns { error } or { keys, count, skipped, exportedAt }. Applies the
+     version-skew policy: a NEWER backup is refused whole (never partially
+     applied); an older/current one applies what maps, reporting skips. */
+  function validateBackup(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+      return { error: 'That file is not a dashboard settings backup.' };
+    }
+    if (obj.schema !== BACKUP_SCHEMA) {
+      return { error: 'That file is not a dashboard settings backup (missing the "' + BACKUP_SCHEMA + '" tag).' };
+    }
+    if (typeof obj.version !== 'number' || obj.version < 1) {
+      return { error: 'That backup file does not have a valid version — nothing was imported.' };
+    }
+    if (obj.version > BACKUP_VERSION) {
+      return {
+        error: 'That backup was made by a NEWER dashboard (backup version ' + obj.version +
+          '; this dashboard understands version ' + BACKUP_VERSION +
+          '). Update the dashboard first — nothing was imported.'
+      };
+    }
+    if (!obj.keys || typeof obj.keys !== 'object' || Array.isArray(obj.keys)) {
+      return { error: 'That backup file has no "keys" section — nothing was imported.' };
+    }
+    var keys = {};
+    var count = 0;
+    var skipped = [];
+    Object.keys(obj.keys).forEach(function (k) {
+      if (k.indexOf(BACKUP_PREFIX) === 0 && typeof obj.keys[k] === 'string') {
+        keys[k] = obj.keys[k];
+        count++;
+      } else {
+        skipped.push(k);
+      }
+    });
+    if (!count) {
+      return { error: 'That backup file contains no dashboard settings — nothing was imported.' };
+    }
+    return {
+      keys: keys,
+      count: count,
+      skipped: skipped,
+      exportedAt: (typeof obj.exportedAt === 'string' ? obj.exportedAt.slice(0, 10) : 'an unknown date')
+    };
+  }
+
+  /* Restore-to-snapshot: fd_* keys not present in the backup are removed so
+     a restore can never leave mixed old/new state (e.g. runner state pointing
+     at a storyline the backup does not contain). localStorage writes only. */
+  function applyBackup(pending, statusEl) {
+    try {
+      listBackupKeys().forEach(function (k) {
+        if (!Object.prototype.hasOwnProperty.call(pending.keys, k)) localStorage.removeItem(k);
+      });
+      Object.keys(pending.keys).forEach(function (k) {
+        localStorage.setItem(k, pending.keys[k]);
+      });
+    } catch (err) {
+      backupStatus(statusEl, false, 'Restore failed while writing settings storage — check free space and try again.');
+      window.fdLog({ source: 'settings', room: null, label: 'Import all settings', endpoint: null, ok: false, detail: 'localStorage write failed' });
+      return;
+    }
+    var note = pending.count + ' setting group' + (pending.count === 1 ? '' : 's') +
+      ' from the ' + pending.exportedAt + ' backup' +
+      (pending.skipped.length ? ' (skipped: ' + pending.skipped.join(', ') + ')' : '');
+    try { sessionStorage.setItem(RESTORE_NOTE_KEY, note); } catch (err) { /* note is best-effort */ }
+    location.reload();
+  }
+
+  function backupStatus(statusEl, ok, msg) {
+    statusEl.textContent = msg;
+    statusEl.className = 'fd-ctl-status ' + (ok ? 'fd-ok' : 'fd-fail');
+  }
+
+  function buildBackupSection() {
+    var sec = el('fieldset', 'fd-set-section');
+    sec.appendChild(el('legend', null, 'Backup & restore'));
+    sec.appendChild(el('p', 'fd-set-hint',
+      'One file holds every setting on this device: controller IPs, behavior, timing, cameras, ' +
+      'sensing, automation, timers, checklists, soundboard labels, and all storylines. Export a ' +
+      'backup after setup and keep it somewhere safe — importing it brings a blank tablet back in ' +
+      'one step. Backups contain no passwords or API keys (the dashboard never stores any).'));
+
+    var row = el('div', 'fd-set-row');
+    var statusEl = el('span', 'fd-ctl-status', '');
+    var confirmHost = el('div');
+
+    var exportBtn = el('button', 'fd-btn fd-btn-ok', 'Export all settings');
+    exportBtn.type = 'button';
+    exportBtn.addEventListener('click', function () {
+      confirmHost.innerHTML = '';
+      exportAllSettings(statusEl);
+    });
+    row.appendChild(exportBtn);
+
+    var fileInput = el('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.json,application/json';
+    fileInput.style.display = 'none';
+    fileInput.addEventListener('change', function () {
+      var file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        handleBackupText(String(reader.result), statusEl, confirmHost);
+        fileInput.value = '';
+      };
+      reader.onerror = function () {
+        backupStatus(statusEl, false, 'Could not read that file. Please try again.');
+        fileInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+    row.appendChild(fileInput);
+
+    var importBtn = el('button', 'fd-btn', 'Import all settings');
+    importBtn.type = 'button';
+    importBtn.addEventListener('click', function () { fileInput.click(); });
+    row.appendChild(importBtn);
+
+    row.appendChild(statusEl);
+    sec.appendChild(row);
+    sec.appendChild(confirmHost);
+    return sec;
+  }
+
+  function handleBackupText(text, statusEl, confirmHost) {
+    confirmHost.innerHTML = '';
+    var obj = null;
+    try {
+      obj = JSON.parse(text);
+    } catch (err) {
+      backupStatus(statusEl, false, 'That file is not valid JSON — nothing was imported.');
+      return;
+    }
+    var v = validateBackup(obj);
+    if (v.error) {
+      backupStatus(statusEl, false, v.error);
+      window.fdLog({ source: 'settings', room: null, label: 'Import all settings', endpoint: null, ok: false, detail: v.error });
+      return;
+    }
+    statusEl.textContent = '';
+    renderRestoreConfirm(v, statusEl, confirmHost);
+  }
+
+  /* Two-tap overwrite confirm, same pattern as the storyline Import. */
+  function renderRestoreConfirm(pending, statusEl, confirmHost) {
+    confirmHost.innerHTML = '';
+    var box = el('div', 'fd-set-row');
+    box.appendChild(el('p', 'fd-set-hint',
+      'Restore ' + pending.count + ' setting group' + (pending.count === 1 ? '' : 's') +
+      ' from the ' + pending.exportedAt + ' backup? This REPLACES every dashboard setting on this ' +
+      'device, then reloads the page.' +
+      (pending.skipped.length ? ' Not in this backup’s format, will be skipped: ' + pending.skipped.join(', ') + '.' : '')));
+    var restoreBtn = el('button', 'fd-btn fd-btn-guard', 'Restore backup');
+    restoreBtn.type = 'button';
+    armConfirm(restoreBtn, function () { applyBackup(pending, statusEl); });
+    box.appendChild(restoreBtn);
+    var cancelBtn = el('button', 'fd-btn', 'Cancel');
+    cancelBtn.type = 'button';
+    cancelBtn.addEventListener('click', function () {
+      confirmHost.innerHTML = '';
+      backupStatus(statusEl, true, 'Import cancelled — nothing was changed.');
+    });
+    box.appendChild(cancelBtn);
+    confirmHost.appendChild(box);
   }
 
   /* ------------------------------------------------------------------ *
@@ -10387,6 +12019,9 @@ html, body { overscroll-behavior-y: none; }
     if (!u || typeof u.getState !== 'function') return;
     if (pollInFlight) return;   /* never overlap polls */
     pollInFlight = true;
+    /* Physical controllers, not content: always cfg().ROOMS (hardware is
+       per-controller), never gameRooms() (content is per-game — see the
+       split note at the top of this file). */
     var rooms = cfg().ROOMS || [];
     var jobs = rooms.map(function (room) {
       return u.getState(room.id).then(
@@ -10459,7 +12094,7 @@ html, body { overscroll-behavior-y: none; }
     try {
       var store = loadChecklistStore();
       var stateKey = 'checklist:' + roomId;
-      var rooms = cfg().ROOMS || [];
+      var rooms = gameRooms();   /* Build 3: reset checklist belongs to the active game's rooms */
       var roomCfg = null;
       for (var i = 0; i < rooms.length; i++) { if (rooms[i].id === roomId) { roomCfg = rooms[i]; break; } }
       var items = roomCfg && roomCfg.resetChecklist;
@@ -10709,8 +12344,10 @@ html, body { overscroll-behavior-y: none; }
     });
     app.appendChild(main);
 
-    /* Populate the panels this part owns */
-    (cfg().ROOMS || []).forEach(function (room) {
+    /* Populate the panels this part owns. Build 3: room-panel content comes
+       from the ACTIVE GAME (tabDefs() above already built matching tab keys
+       from the same source, so panels[room.id] exists for each). */
+    gameRooms().forEach(function (room) {
       if (panels[room.id]) buildRoomTab(room, panels[room.id]);
     });
     if (panels.soundboard) buildSoundboardTab(panels.soundboard);
@@ -10759,7 +12396,42 @@ html, body { overscroll-behavior-y: none; }
 
     document.body.appendChild(buildLogDrawer());
 
-    selectTab('storyline');
+    /* If this load is the reload right after a settings restore, confirm it
+       in the activity log so the facilitator can see the import landed. */
+    try {
+      var restoreNote = sessionStorage.getItem(RESTORE_NOTE_KEY);
+      if (restoreNote) {
+        sessionStorage.removeItem(RESTORE_NOTE_KEY);
+        window.fdLog({ source: 'settings', room: null, label: 'Settings restored from backup', endpoint: null, ok: true, detail: restoreNote });
+      }
+    } catch (err) { /* note is best-effort */ }
+
+    /* Same replay for the game-switch note the picker parks before its
+       reload (see buildGamePicker) — the in-memory log can't survive the
+       reload, so the line is emitted here instead. */
+    try {
+      var gameSwitchNote = sessionStorage.getItem(GAME_SWITCH_NOTE_KEY);
+      if (gameSwitchNote) {
+        sessionStorage.removeItem(GAME_SWITCH_NOTE_KEY);
+        window.fdLog({ source: 'settings', room: null, label: 'Game switched', endpoint: null, ok: true, detail: gameSwitchNote });
+      }
+    } catch (err) { /* note is best-effort */ }
+
+    if (panels.guide) {
+      if (window.FDGuide && typeof window.FDGuide.mount === 'function') {
+        try { window.FDGuide.mount(panels.guide); }
+        catch (err) { panels.guide.appendChild(el('p', 'fd-muted', 'The guide could not load. Use the printed copy.')); }
+      } else {
+        panels.guide.appendChild(el('p', 'fd-muted', 'The guide could not load. Use the printed copy.'));
+      }
+    }
+
+    /* Reopen where the facilitator was (an iPad may reload mid-show). A new
+       iPad starts on the guide. */
+    var lastTab = null;
+    try { lastTab = localStorage.getItem(LAST_TAB_KEY); } catch (err) { /* ignore */ }
+    if (location.hash === '#print-guide' || !panels[lastTab]) lastTab = 'guide';
+    selectTab(lastTab);
     startPoller();
     updateMockPill();
 
@@ -10789,6 +12461,8 @@ html, body { overscroll-behavior-y: none; }
       });
     } catch (err) { /* ignore */ }
   }
+
+  window.FDShell = { selectTab: selectTab };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', build);
@@ -10837,7 +12511,7 @@ html, body { overscroll-behavior-y: none; }
      elevenlabs-cue-sheet.json
 
    This exists to make the USB packing pass for the audio migration
-   (see HANDOFF_R3_Audio_Migration_Resume.md) foolproof: a wrong filename on
+   (see archive/HANDOFF_R3_Audio_Migration_Resume.md) foolproof: a wrong filename on
    the UUPC's USB stick is SILENTLY IGNORED, not an error, so every path here
    is computed from the port number rather than hand-typed anywhere.
    ============================================================================ */
